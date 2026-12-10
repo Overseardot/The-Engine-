@@ -296,6 +296,96 @@ Inferred memories must never be presented as facts directly stated by the user. 
 - Maintain a configurable retention policy; task logs and raw conversation content must not be retained indefinitely by default.
 - Cloud routing of memory content is governed by the separate cloud privacy policy; automatic learning does not imply permission to upload memory to cloud models.
 
+
+## 9.6 Personalisation Architecture — Automatic Memory as a Personal User Model
+
+THE ENGINE should feel personalised through a controlled **User Model**, not by changing the underlying safety rules or allowing the model to invent a persona.
+
+The User Model is durable context derived from the automatic memory pipeline. It is used to adapt communication, planning, recommendations, and workflow defaults while preserving the user's authority over goals, permissions, and security.
+
+### 9.6.1 Personalisation dimensions
+
+The User Model may represent:
+
+- **Communication preferences:** preferred level of detail, tone, terminology, formatting, and language preferences when explicitly established.
+- **Workflow preferences:** recurring ways the user prefers tasks to be organised, reviewed, tested, or delivered.
+- **Project preferences:** project-specific conventions, architecture decisions, tooling choices, and constraints.
+- **Capability preferences:** preferred tools, models, skills, applications, or workflows when the user has established a preference.
+- **Decision patterns:** stable, non-sensitive preferences that help the Engine make better defaults, with provenance and confidence.
+- **Interaction history:** concise, relevant records of previous outcomes that improve continuity.
+
+Personalisation must not infer or store sensitive traits for the purpose of influencing decisions. It must never weaken security, permissions, privacy controls, verification requirements, or execution limits.
+
+### 9.6.2 Personalisation retrieval
+
+For each task, the Context Builder should retrieve only the subset of the User Model that is materially relevant.
+
+Retrieval priority should be:
+
+1. Current explicit user instruction.
+2. Current project constraints and authoritative project memory.
+3. Explicitly stated durable user preferences.
+4. High-confidence observed workflow preferences.
+5. Lower-confidence inferred preferences only when they are harmless and clearly treated as preferences rather than facts.
+
+A current explicit instruction overrides a remembered preference. Project-local constraints override global preferences where they conflict.
+
+### 9.6.3 Preference learning rules
+
+Automatic learning should distinguish:
+
+- **Explicit preference:** directly stated by the user. Highest confidence.
+- **Observed preference:** repeated behaviour or repeated accepted outcomes. Medium confidence until sufficiently supported.
+- **Inferred preference:** a model-generated hypothesis. Lowest confidence and never treated as a hard constraint.
+
+A single interaction should not normally create a strong durable preference from weak evidence.
+
+The system should record why a preference was learned and allow the user to correct or remove it. When a new preference conflicts with an older one, the memory system should preserve the conflict until it can resolve it from stronger evidence or an explicit user instruction.
+
+### 9.6.4 Personalisation boundaries
+
+Personalisation may change:
+
+- How the Engine communicates.
+- Which relevant context it surfaces.
+- Which safe defaults it proposes.
+- How it structures plans and deliverables.
+- Which eligible tools or skills it recommends.
+- Which previously established project conventions it applies.
+
+Personalisation may not change:
+
+- Tool permissions.
+- Security policy.
+- Privacy policy.
+- Autonomy-mode security boundaries.
+- Hard execution limits.
+- Verification requirements.
+- The requirement for user approval where policy requires it.
+- The prohibition on unsafe or unauthorised actions.
+
+### 9.6.5 User control
+
+The product should provide a clear memory/personality control surface where the user can:
+
+- View durable memories and learned preferences.
+- See the source and confidence of a learned preference.
+- Correct or delete individual records.
+- Clear project memory separately from global user memory.
+- Export durable personalisation data.
+- Disable automatic learning.
+- Temporarily disable personalisation for a task or project.
+- Reset learned preferences without deleting unrelated task history where technically possible.
+
+Disabling automatic learning must stop new durable learning. Existing memories should remain available only according to the user's selected retention setting.
+
+### 9.6.6 Personalisation safety invariant
+
+**THE ENGINE should become more useful by remembering how the user works, not more powerful by silently expanding what it is allowed to do.**
+
+The User Model is advisory context. The Policy / Permission Gate remains authoritative.
+
+
 ### 9.5 Open memory design details
 
 Still to be specified: storage technology, embedding/index strategy if any, retention durations, conflict-resolution rules, memory review interface, backup deletion behavior, and exact data categories eligible for automatic extraction. These must be proposed with trade-offs and approved before implementation.
