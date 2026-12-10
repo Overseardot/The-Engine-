@@ -1,4 +1,4 @@
-name: Import Jarvis source into THE ENGINE (one-time trigger)
+name: Import Jarvis source into THE ENGINE (one-time import)
 
 on:
   push:
@@ -36,6 +36,7 @@ jobs:
           set -euo pipefail
           rsync -a /tmp/jarvis-source/ ./ \
             --exclude='.git/' \
+            --exclude='.github/' \
             --exclude='README.md' \
             --exclude='LICENSE' \
             --exclude='AGENTS.md' \
@@ -44,7 +45,6 @@ jobs:
             --exclude='/docs/designs/' \
             --exclude='.github/workflows/import-jarvis.yml'
 
-          rm -f .github/workflows/import-jarvis.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
