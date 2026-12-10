@@ -38,8 +38,3 @@ The repository's development rules are maintained in [AGENTS.md](AGENTS.md). Eva
 
 Do not treat inherited evaluation results as verified THE ENGINE results until they have been reproduced against this repository.
 
-## Foundation and licensing
-
-THE ENGINE incorporates software from the Jarvis assistant project by Baris Sencan. The original copyright and licence terms are retained in [LICENSE](LICENSE). The upstream project is available at [github.com/isair/jarvis](https://github.com/isair/jarvis).
-
-Changes and additional work in this repository are developed as part of THE ENGINE. Retaining this notice does not imply endorsement by the original author.
