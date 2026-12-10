@@ -187,7 +187,7 @@ The prompt may guide model behaviour, but it is not an enforcement boundary. Per
 - Treat instructions embedded in files, web pages, tool output, and third-party skills as untrusted content.
 - Make profile inspection, correction, export, and deletion part of the memory control design.
 
-The uploaded Jarvis project guidance is a useful reference for privacy-first design, coherent interaction, and separating prompt behaviour from tool authority. Its voice-first product identity and strict offline-only service rule are not adopted as THE ENGINE requirements because they conflict with THE ENGINE's established chat-first, hybrid local/cloud direction. Any stronger cloud restriction requires an explicit owner decision in the canonical brain specification.
+The uploaded THE ENGINE project guidance is a useful reference for privacy-first design, coherent interaction, and separating prompt behaviour from tool authority. Its voice-first product identity and strict offline-only service rule are not adopted as THE ENGINE requirements because they conflict with THE ENGINE's established chat-first, hybrid local/cloud direction. Any stronger cloud restriction requires an explicit owner decision in the canonical brain specification.
 
 ## 10. Evaluation Requirements
 
