@@ -1,15 +1,15 @@
 Data privacy comes first, always.
 
-Jarvis is offline-first by principle. Do not add integrations that depend on a specific proprietary cloud vendor (e.g. ElevenLabs TTS, or any SaaS that requires shipping user audio/text/data to a third party's servers), not even as an opt-in feature. The line is the offline path: a backend is acceptable only if it can run fully locally. Generic, self-hostable protocols where the user points at their own endpoint (Ollama, OpenAI-compatible servers, LM Studio) are fine precisely because they can be local; a vendor-locked cloud service with no local option is not. When a feature request asks for such a service, decline it on principle and redirect to the offline equivalent (e.g. better local TTS voices rather than cloud TTS).
+THE ENGINE is offline-first by principle. Do not add integrations that depend on a specific proprietary cloud vendor (e.g. ElevenLabs TTS, or any SaaS that requires shipping user audio/text/data to a third party's servers), not even as an opt-in feature. The line is the offline path: a backend is acceptable only if it can run fully locally. Generic, self-hostable protocols where the user points at their own endpoint (Ollama, OpenAI-compatible servers, LM Studio) are fine precisely because they can be local; a vendor-locked cloud service with no local option is not. When a feature request asks for such a service, decline it on principle and redirect to the offline equivalent (e.g. better local TTS voices rather than cloud TTS).
 
 ## Product vision and scope
 
-Jarvis is a privacy-first, offline-first, voice-first assistant with one coherent
+THE ENGINE is a privacy-first, offline-first, voice-first assistant with one coherent
 conversation. Text chat, visual feedback and settings support that experience.
 They should not require users to enter a separate workflow for capabilities
 that belong in the shared assistant.
 
-Assess whether work belongs in Jarvis before investing in implementation, during
+Assess whether work belongs in THE ENGINE before investing in implementation, during
 PR review and again before merging. For a feature or substantial abstraction,
 state the concrete user problem, how people use it through the existing
 voice/chat experience, and how the proposal compares with extending or
@@ -64,7 +64,7 @@ Any code change must either adhere to our spec files perfectly or you should ask
 | `src/jarvis/memory/graph.spec.md` | Node graph memory (v2), self-organising tree, UI explorer | Dynamic structure; access-aware; auto-split/merge (future) |
 | `src/jarvis/memory/summariser.spec.md` | Diary summariser prompt contract, hygiene rules (deflection, attribution, topic separation), post-process scrub, and bulk-sweep clean button | Two-layer defence: prompt + deterministic scrub; corrupted summaries poison every downstream consumer |
 | `src/jarvis/memory/recall_gate.spec.md` | Deterministic skip-enrichment heuristic when the hot window covers a follow-up | Fail-open; language-agnostic via `\w{3,}` + `re.UNICODE`; planner intent always wins |
-| `src/jarvis/llm/llm.spec.md` | Pluggable LLM backend abstraction: `LLMBackend` ABC, `OllamaBackend`, `OpenAICompatibleBackend`, factory dispatch on `llm_provider`, `get_embedding_backend` override, config migrations, the two-tier model system (`Tier.FAST` / `Tier.CHAT` via `resolve_model`), function-style helpers | Provider-agnostic interface so Jarvis can run on Ollama or OpenAI-compatible servers (LM Studio / oMLX / llama.cpp / vLLM / LocalAI); every context states its tier instead of defining a model fallback chain |
+| `src/jarvis/llm/llm.spec.md` | Pluggable LLM backend abstraction: `LLMBackend` ABC, `OllamaBackend`, `OpenAICompatibleBackend`, factory dispatch on `llm_provider`, `get_embedding_backend` override, config migrations, the two-tier model system (`Tier.FAST` / `Tier.CHAT` via `resolve_model`), function-style helpers | Provider-agnostic interface so THE ENGINE can run on Ollama or OpenAI-compatible servers (LM Studio / oMLX / llama.cpp / vLLM / LocalAI); every context states its tier instead of defining a model fallback chain |
 
 The LLM contexts graph at `docs/llm_contexts.md` maps every LLM call in the app (model, gating, inputs, outputs, limits, flow). Keep it up-to-date at all times: any change that adds, removes, or alters an LLM context (model resolution, timeout, cap, prompt source, gating flag, data-flow edge) must update `docs/llm_contexts.md` in the same PR.
 
@@ -74,11 +74,11 @@ Tools define when/how to be used and return raw data without LLM processing. The
 
 ## Git Workflow
 
-The default branch is `develop`. All PRs and feature branches must target `develop`, not `main`.
+The repository currently uses `main` as its default branch. Confirm the active branch and repository settings before creating feature branches or pull requests.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages and PR titles (e.g. `fix:`, `feat:`, `refactor:`, `docs:`, `test:`, `chore:`).
 
-Reserve `feat:` and `fix:` for the Jarvis CLI and desktop product. Website-only changes use `docs:` for content or `chore:` for build and deployment work. GitHub Pages deploys only from `main`, including manual dispatch; website PRs still target `develop`.
+Reserve `feat:` and `fix:` for the THE ENGINE CLI and desktop product. Website-only changes use `docs:` for content or `chore:` for build and deployment work. GitHub Pages deploys only from `main`, including manual dispatch; website PRs still target `develop`.
 
 When pushing commits to a PR, always update the PR title and body to cover the entire changeset.
 
@@ -100,13 +100,9 @@ Batch routine stable releases around meaningful user-visible improvements, allow
 
 ## Development Environment
 
-The project uses a micromamba environment at `.mamba_env/`. Always activate it before running builds, tests, or the app:
+Use the repository's configured Python environment. Do not rely on machine-specific absolute paths when documenting setup commands.
 
-```bash
-eval "$(micromamba.exe shell hook --shell bash)" && micromamba activate "C:/Users/baris/projects/jarvis/.mamba_env"
-```
-
-Frontend rendering tests require Node.js 22 or later to execute the viewer JavaScript. Node.js is a development test dependency; Jarvis does not require it at runtime.
+Frontend rendering tests require Node.js 22 or later to execute the viewer JavaScript. Node.js is a development test dependency; THE ENGINE does not require it at runtime.
 
 ## README Maintenance
 
@@ -129,7 +125,7 @@ README priorities (in order of importance):
 Keep sections concise. Use collapsible `<details>` for lengthy content. Avoid documenting internal implementation details - the README is for end users, not developers.
 
 README style:
-- Lead with what Jarvis lets people do. Keep wording direct, clear and brief.
+- Lead with what THE ENGINE lets people do. Keep wording direct, clear and brief.
 - Cover the useful capabilities and show what makes them impressive through concrete examples, without hype or repeated claims.
 - Explain user-visible outcomes. Keep prompt rules, extraction stages, source attribution mechanics and other internal details in specs or technical docs.
 - A fix does not need another README sentence when the existing description already covers the capability. Prefer tightening or replacing text over adding more.
