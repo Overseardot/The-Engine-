@@ -1,0 +1,56 @@
+name: Import Jarvis source into THE ENGINE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/import-jarvis.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: one-time-jarvis-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out THE ENGINE
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download upstream source
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/jarvis-source
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/isair/jarvis/tar.gz/refs/heads/main \
+            --output /tmp/jarvis.tar.gz
+          tar -xzf /tmp/jarvis.tar.gz --strip-components=1 -C /tmp/jarvis-source
+
+      - name: Import source while preserving THE ENGINE documents
+        run: |
+          set -euo pipefail
+          rsync -a /tmp/jarvis-source/ ./ \
+            --exclude='.git/' \
+            --exclude='README.md' \
+            --exclude='LICENSE' \
+            --exclude='AGENTS.md' \
+            --exclude='EVALS.md' \
+            --exclude='jarvis_desktop.spec' \
+            --exclude='/docs/designs/' \
+            --exclude='.github/workflows/import-jarvis.yml'
+
+          rm -f .github/workflows/import-jarvis.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes detected; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Import upstream Jarvis application source into THE ENGINE"
+          git push
