@@ -1,0 +1,328 @@
+# THE ENGINE — Brain Architecture Specification
+
+**Document status:** Working design draft — not Goldfish-approved  
+**Version:** 0.1  
+**Canonical specification:** `docs/designs/agent-spec.md`  
+**Scope:** The intelligence core (the "brain") and its control of planning, tools, skills, memory, and task execution.
+
+> This document is a design artifact. It does not authorize implementation. The repository's root `AGENTS.md` remains mandatory. All unresolved decisions are marked explicitly; do not silently turn proposals into requirements.
+
+---
+
+## 1. Purpose and Design Goal
+
+THE ENGINE's brain is the central intelligence and orchestration system that turns a user's request into a verified result.
+
+It must be able to:
+
+- Understand the user's goal, constraints, and desired deliverable.
+- Ask for clarification when a missing detail materially changes the result.
+- Break complex work into bounded, ordered steps.
+- Select appropriate models, skills, and tools.
+- Check permissions before any consequential action.
+- Execute work through controlled tools rather than giving a model unrestricted system access.
+- Observe results, recover from bounded failures, and verify the deliverable.
+- Explain what it did, what it could not do, and where outputs were saved.
+
+**Core principle:** The language model reasons and proposes. The Engine Core controls state, permissions, execution, limits, and verification. A model response must never be treated as authorization to perform an action.
+
+## 2. Confirmed Product Constraints
+
+The brain must respect these established project decisions:
+
+- THE ENGINE is a general-purpose assistant for practical task completion.
+- It is local-first, with a hybrid local-and-cloud intelligence strategy.
+- Desktop hosts the primary Engine Core and local execution environment.
+- Web and mobile are chat clients that securely connect to the desktop-hosted core.
+- The user interacts through chat.
+- The user can select Assistant, Collaborator, or Autonomous mode.
+- The product includes built-in core skills and installable community/developer skills.
+- The intended product identity is professional engineering intelligence.
+
+### 2.1 Autonomy modes
+
+| Mode | Expected behavior |
+|---|---|
+| Assistant | Understand, explain, research, and plan. No consequential external action without separate permission. |
+| Collaborator | Execute permitted work with user supervision and approval checkpoints. |
+| Autonomous | Execute an approved objective within configured permissions, budgets, and limits. |
+
+**Invariant:** Autonomy mode changes the approval experience, not the security boundary. No mode may bypass tool permissions, sandboxing, execution limits, or audit records.
+
+Exact permission matrices and approval rules remain to be decided.
+
+## 3. Brain Architecture
+
+Use one central orchestrator as the authoritative owner of each task. Specialist skills are capability modules, not independent agents with competing authority.
+
+### 3.1 Logical components
+
+1. **Request Interpreter**
+   - Converts chat input into a structured task request.
+   - Extracts goal, deliverable, constraints, context, and ambiguity.
+   - Identifies when clarification is required.
+   - Does not execute tools.
+
+2. **Context Builder**
+   - Retrieves only context relevant to the task.
+   - Combines current conversation/task state with permitted project and memory context.
+   - Tracks the source and trust level of retrieved content.
+   - Applies context-size limits and prioritization.
+
+3. **Planner**
+   - Produces a plan made of small, ordered steps.
+   - Identifies dependencies, expected outputs, risks, and verification criteria.
+   - Marks steps that require user approval.
+   - Revises the plan only from observed results or new user instructions.
+   - Must not create an unbounded plan or loop.
+
+4. **Model Router**
+   - Selects an available local or cloud model according to task needs and configured policy.
+   - Hides provider-specific APIs behind a stable internal contract.
+   - Reports model availability, capability limitations, and failures.
+   - Must not silently send private data to a cloud provider; data-routing policy is a blocking design decision.
+
+5. **Skill Resolver**
+   - Finds a built-in or installed skill that matches a planned capability.
+   - Checks skill version, compatibility, required inputs, and declared permissions.
+   - Returns a skill contract to the orchestrator.
+   - Does not grant permissions itself.
+
+6. **Policy / Permission Gate**
+   - Evaluates the proposed action against user mode, tool permissions, risk, and approval policy.
+   - Allows, denies, or pauses for approval.
+   - The model cannot override its decision.
+   - Must apply to built-in and third-party skills alike.
+
+7. **Tool Executor**
+   - Runs only registered tools with validated arguments.
+   - Enforces timeouts, cancellation, resource limits, and isolation.
+   - Converts success and failure into structured observations.
+   - Never accepts arbitrary model-generated shell commands as trusted instructions.
+
+8. **State and Memory Manager**
+   - Maintains authoritative task state and event history.
+   - Retrieves approved long-term/project context according to the memory policy.
+   - Separates temporary task state from durable memory.
+   - Persistence technology and retention policy remain undecided.
+
+9. **Verifier**
+   - Checks the result against the user's requested deliverable and plan acceptance criteria.
+   - Uses tool evidence where possible (file existence, test result, application response, output metadata).
+   - Distinguishes verified, partially verified, and unverified outcomes.
+   - Does not let the model self-certify success without evidence.
+
+10. **Response / Artifact Presenter**
+    - Summarizes completed work, failures, approvals, and remaining tasks.
+    - References generated artifacts and their locations.
+    - Does not claim work succeeded unless the verifier has evidence.
+
+### 3.2 Authority boundaries
+
+- The **model** may interpret, reason, plan, and propose a tool request.
+- The **orchestrator** owns task state and decides which step is eligible to run.
+- The **policy gate** authorizes or rejects actions.
+- The **executor** runs authorized registered tools.
+- The **verifier** evaluates observed outcomes.
+- The **user** controls goals, autonomy mode, approvals, and configured permissions.
+
+No skill or model may directly change the orchestrator's authoritative task state or grant itself new permissions.
+
+## 4. Proposed Task Lifecycle
+
+This is the required logical flow. Exact request/response schemas and function boundaries must be finalized before implementation.
+
+1. **Receive** — accept a chat message and attach user/session identity.
+2. **Interpret** — construct a structured request with goal, constraints, and expected deliverable.
+3. **Clarify** — ask one focused question if a missing detail prevents safe or useful planning.
+4. **Load context** — retrieve relevant conversation, project, and permitted memory context.
+5. **Plan** — create bounded steps with dependencies and acceptance criteria.
+6. **Review plan** — present the plan or request approval according to autonomy mode and policy.
+7. **Resolve capability** — choose model, skill, and registered tool for the next step.
+8. **Preflight** — validate arguments, permissions, risk, resource budget, and approval state.
+9. **Execute** — run the authorized action with timeout and cancellation support.
+10. **Observe** — record structured output or structured error.
+11. **Decide next step** — continue, replan within limits, pause for approval, or stop.
+12. **Verify** — evaluate deliverable against acceptance criteria.
+13. **Deliver** — report outcome and artifact references honestly.
+14. **Persist** — save only the task history and memory permitted by the retention policy.
+
+The implementation must define which steps are deterministic core logic and which steps may call a language model. The model must not control the outer loop or extend its own execution budget.
+
+## 5. Task State Machine
+
+Candidate states:
+
+- `RECEIVED`
+- `INTERPRETING`
+- `NEEDS_CLARIFICATION`
+- `PLANNING`
+- `AWAITING_PLAN_APPROVAL`
+- `READY`
+- `RUNNING`
+- `AWAITING_ACTION_APPROVAL`
+- `VERIFYING`
+- `COMPLETED`
+- `PARTIALLY_COMPLETED`
+- `FAILED`
+- `CANCELLED`
+- `TIMED_OUT`
+
+The final specification must define legal transitions, transition causes, persisted fields, and behavior after process restart. Terminal states must not resume accidentally. A user may explicitly create a follow-up task from a completed or failed task.
+
+## 6. Model Interaction Contract
+
+The brain must not depend on one model vendor's response format.
+
+The final specification must define a normalized model interface with:
+
+- Request: system/developer instructions, bounded context, task identifier, requested response type, and generation limits.
+- Response: typed result, model/provider metadata, usage metadata when available, and finish status.
+- Failure: normalized timeout, unavailable-provider, rate-limit, invalid-response, and provider-error categories.
+
+Candidate model result types:
+
+- `CLARIFICATION`
+- `PLAN_PROPOSAL`
+- `TOOL_REQUEST`
+- `FINAL_RESPONSE`
+- `MODEL_ERROR`
+
+These are conceptual types, not approved code-level names or schemas.
+
+The orchestrator must validate every model response. Invalid or ambiguous structured output must not execute. The system may perform a small, bounded repair/retry attempt, then stop safely with a useful error.
+
+Model routing must consider task capability, latency, cost/budget, privacy policy, local availability, and user configuration. The exact routing algorithm and fallback behavior remain undecided.
+
+## 7. Planning and Reasoning Requirements
+
+The planner should create actionable steps, not an unstructured chain of thoughts.
+
+Each plan step should eventually specify:
+
+- Stable step identifier and order/dependencies.
+- User-visible objective.
+- Required skill/tool capability.
+- Inputs and expected output type.
+- Permission/risk classification.
+- Timeout and resource budget.
+- Completion/verification criteria.
+- Retry policy and failure route.
+
+The system should expose concise plans and progress to the user without exposing private internal reasoning traces. Store operational decisions, tool calls, observations, and concise rationales needed for audit—not hidden chain-of-thought.
+
+The plan must be revisable when evidence invalidates an assumption, but replanning must consume the same overall task budget and must not reset limits.
+
+## 8. Skills and Tools
+
+A **skill** is a packaged capability that describes how to perform a category of work. A **tool** is a specific executable operation exposed through a validated contract.
+
+A skill may orchestrate multiple registered tools, but it cannot bypass the policy gate.
+
+Every tool must define:
+
+- Unique identifier and version.
+- Strict input schema and output schema.
+- Required permissions.
+- Whether it is read-only, write-capable, network-capable, shell-capable, or destructive.
+- Timeout and resource requirements.
+- Error categories.
+- Verification strategy.
+- Test coverage.
+
+Third-party skills must be treated as untrusted packages. Installation and update must include manifest inspection, publisher/source information, dependency review, permission review, versioning, isolation, and a way to disable or remove the skill.
+
+Exact package format and isolation mechanism remain undecided.
+
+## 9. Memory Design — Decision Required
+
+Separate the following conceptual data classes:
+
+1. **Working/task state:** temporary state needed to complete the current task.
+2. **Conversation context:** messages and references relevant to the active session.
+3. **Project memory:** project-specific files, decisions, constraints, and architecture.
+4. **Long-term user memory:** durable preferences or facts useful across tasks.
+5. **Skill registry state:** installed skill metadata, versions, configuration, and permissions.
+6. **Execution history:** task outcomes, tool events, errors, and audit records.
+
+These categories do not imply that all content should be retained forever. The owner must choose the learning/retention policy, deletion behavior, and what may be sent to cloud models.
+
+Do not silently enable automatic learning from all conversations or files. Memory must be inspectable, controllable, and governed by explicit retention and privacy rules.
+
+## 10. Safety, Limits, and Failure Handling
+
+The final specification must set numeric hard limits for:
+
+- Maximum model/planning iterations per task.
+- Maximum tool calls per task and per step.
+- Maximum elapsed task time.
+- Model token/context budget.
+- Retry count per operation and total retry budget.
+- Parallel tool execution.
+- Tool-specific runtime and resource use.
+
+**All numeric values are currently TBD.** This blocks implementation of the execution loop until approved.
+
+Required failure behavior:
+
+- Malformed model output: reject; bounded repair if configured; otherwise stop safely.
+- Invalid tool arguments: reject before execution and return a structured validation error.
+- Permission denied: do not execute; explain or request approval where appropriate.
+- Tool timeout: terminate/contain the operation where possible, record timeout, and follow bounded retry policy.
+- Tool exception: normalize and record the error; do not crash the whole process.
+- Provider unavailable: use only an explicitly configured fallback; otherwise pause or fail safely.
+- Context overflow: summarize or prune only according to a defined policy; never silently drop critical constraints.
+- Cancellation: stop scheduling new actions and request cancellation of active cancellable operations.
+- Verification failure: report partial/unverified completion, not success.
+- Process restart: recover only from persisted state with validated transitions; do not repeat non-idempotent actions without reconciliation.
+
+## 11. Initial Test Strategy
+
+Before connecting live model providers, test the brain deterministically with mocked model responses and simulated tools.
+
+Required test groups:
+
+- Request interpretation and clarification.
+- Plan validation and dependency ordering.
+- Legal and illegal task-state transitions.
+- Tool schema validation.
+- Permission allow/deny/approval behavior in all three autonomy modes.
+- Model malformed output and provider failure.
+- Tool exception, timeout, cancellation, and retry exhaustion.
+- Loop/token/time budget exhaustion.
+- Context overflow and retrieval failure.
+- Replanning without budget reset.
+- Verification pass, failure, and partial completion.
+- Restart/recovery without duplicate non-idempotent execution.
+- Skill manifest and permission validation.
+
+Tests must assert that unauthorized actions never execute and that every task reaches a terminal state or a clearly defined waiting state.
+
+## 12. Proposed First Implementation Boundary
+
+Once this specification is complete, audited, and approved, the first code milestone should be a **model-free brain skeleton**:
+
+- Typed task/request/plan/result models.
+- Deterministic task state machine.
+- Mock model adapter.
+- Mock tool registry and executor.
+- Policy gate with test permissions.
+- Bounded orchestration loop.
+- Structured event log.
+- Deterministic tests for normal and failure paths.
+
+Do not begin with a live autonomous agent, arbitrary shell access, third-party skills, or a complex multi-agent system. Prove the control loop and safety boundaries first.
+
+## 13. Blocking Owner Decisions
+
+The following decisions must be resolved before the brain specification can be considered implementation-ready:
+
+1. **Memory learning policy:** Should durable memory be created only when the user explicitly approves it, created automatically but reviewed/managed by the user, or learned automatically within user-configured limits?
+2. **Cloud privacy policy:** Which data may be sent to cloud models by default? Should private project files require explicit per-task permission, always remain local, or follow configurable rules?
+3. **Approval policy:** Which action categories require confirmation in Assistant, Collaborator, and Autonomous modes?
+4. **Execution budgets:** What initial limits should apply to task duration, steps, tool calls, retries, and model usage?
+5. **Model routing:** Should the user select a model manually, allow automatic routing, or have both options?
+6. **Initial skill scope:** Which single capability should be the first end-to-end specialist: coding, 3D modelling, animation, or research?
+7. **Runtime and stack:** Which implementation language/runtime and storage technology should host the local core?
+
+Until these decisions are resolved and the Goldfish audit passes, this document remains a design draft and implementation is not authorized.
