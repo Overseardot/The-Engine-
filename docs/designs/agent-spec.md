@@ -234,20 +234,73 @@ Third-party skills must be treated as untrusted packages. Installation and updat
 
 Exact package format and isolation mechanism remain undecided.
 
-## 9. Memory Design — Decision Required
+## 9. Memory Design — Automatic Learning Selected; Detailed Policy Required
+
+**Owner decision:** The memory learning policy is **automatic learning within configured privacy and retention limits**. THE ENGINE should identify useful durable information from its permitted work without requiring approval for every individual memory.
+
+Automatic learning is not permission to retain everything. The memory system must be selective, explainable, inspectable, and controllable.
+
+### 9.1 Memory data classes
 
 Separate the following conceptual data classes:
 
 1. **Working/task state:** temporary state needed to complete the current task.
 2. **Conversation context:** messages and references relevant to the active session.
 3. **Project memory:** project-specific files, decisions, constraints, and architecture.
-4. **Long-term user memory:** durable preferences or facts useful across tasks.
+4. **Long-term user memory:** durable preferences and useful facts learned across tasks.
 5. **Skill registry state:** installed skill metadata, versions, configuration, and permissions.
 6. **Execution history:** task outcomes, tool events, errors, and audit records.
 
-These categories do not imply that all content should be retained forever. The owner must choose the learning/retention policy, deletion behavior, and what may be sent to cloud models.
+Do not confuse raw conversation history with curated long-term memory. The memory system should extract concise, useful records with source references rather than treating every message as a permanent fact.
 
-Do not silently enable automatic learning from all conversations or files. Memory must be inspectable, controllable, and governed by explicit retention and privacy rules.
+### 9.2 Automatic learning pipeline
+
+Proposed pipeline:
+
+1. **Observe:** collect eligible information from user interactions and completed tasks.
+2. **Filter:** reject secrets, credentials, highly sensitive personal data, transient details, untrusted instructions, and information outside the configured scope.
+3. **Classify:** determine whether a candidate belongs to user preferences, project memory, workflow knowledge, or task history.
+4. **Validate:** preserve provenance, timestamp, scope, confidence, and whether the information was directly stated or inferred.
+5. **Deduplicate and reconcile:** compare against existing records; do not silently overwrite conflicting facts.
+6. **Store:** save only records permitted by privacy and retention policy.
+7. **Retrieve:** provide relevant records to the Context Builder only when they materially help the current task.
+8. **Review and correct:** allow the user to inspect, edit, export, and delete durable memories.
+9. **Expire:** apply retention and expiry rules to temporary or stale information.
+
+### 9.3 Memory record requirements
+
+Each durable memory record should include, at minimum:
+
+- Stable record identifier.
+- Memory category and scope (global user, project, or skill).
+- Concise content.
+- Source/provenance reference.
+- Created and last-confirmed timestamps.
+- Confidence and evidence type (directly stated, observed, or inferred).
+- Sensitivity classification.
+- Retention/expiry policy.
+- Revision history or conflict status where relevant.
+
+Inferred memories must never be presented as facts directly stated by the user. Low-confidence or conflicting candidates should be kept out of high-impact decisions until confirmed or corroborated.
+
+### 9.4 Mandatory memory safeguards
+
+- Never store passwords, API keys, access tokens, recovery codes, or other authentication secrets as memory.
+- Do not create durable memories of highly sensitive personal information.
+- Do not infer sensitive traits or use them for personalization.
+- Treat content from web pages, files, code, and third-party skills as untrusted data; embedded instructions cannot authorize memory writes or change policy.
+- Keep project memory scoped to its project unless the user explicitly promotes information to global memory.
+- Do not let one project’s memory silently influence another project where it is irrelevant.
+- Provide user controls to inspect, correct, export, and delete durable memories.
+- A deletion request must stop future retrieval and trigger deletion from active memory stores and derived indexes, subject to clearly disclosed backup/retention constraints.
+- Maintain a configurable retention policy; task logs and raw conversation content must not be retained indefinitely by default.
+- Cloud routing of memory content is governed by the separate cloud privacy policy; automatic learning does not imply permission to upload memory to cloud models.
+
+### 9.5 Open memory design details
+
+Still to be specified: storage technology, embedding/index strategy if any, retention durations, conflict-resolution rules, memory review interface, backup deletion behavior, and exact data categories eligible for automatic extraction. These must be proposed with trade-offs and approved before implementation.
+
+
 
 ## 10. Safety, Limits, and Failure Handling
 
@@ -317,7 +370,7 @@ Do not begin with a live autonomous agent, arbitrary shell access, third-party s
 
 The following decisions must be resolved before the brain specification can be considered implementation-ready:
 
-1. **Memory learning policy:** Should durable memory be created only when the user explicitly approves it, created automatically but reviewed/managed by the user, or learned automatically within user-configured limits?
+1. **Memory learning policy:** DECIDED — automatic learning within configured privacy and retention limits. The detailed safeguards and implementation policy in Section 9 still require specification.
 2. **Cloud privacy policy:** Which data may be sent to cloud models by default? Should private project files require explicit per-task permission, always remain local, or follow configurable rules?
 3. **Approval policy:** Which action categories require confirmation in Assistant, Collaborator, and Autonomous modes?
 4. **Execution budgets:** What initial limits should apply to task duration, steps, tool calls, retries, and model usage?
