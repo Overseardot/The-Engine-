@@ -51,6 +51,10 @@ The brain must respect these established project decisions:
 
 Exact permission matrices and approval rules remain to be decided.
 
+## 2.2 Personality and personalisation
+
+THE ENGINE's stable identity, behavioural principles, user-adaptation model, project-context boundaries, prompt layering, privacy requirements, and evaluation criteria are defined in `docs/designs/personality-personalisation-spec.md`. The brain must apply that specification while keeping personality and learned preferences separate from permissions, task state, and execution authority. The current explicit user instruction takes precedence over learned preferences, subject to safety and permission policy.
+
 ## 3. Brain Architecture
 
 Use one central orchestrator as the authoritative owner of each task. Specialist skills are capability modules, not independent agents with competing authority.
