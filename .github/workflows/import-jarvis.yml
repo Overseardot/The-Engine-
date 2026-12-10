@@ -1,4 +1,4 @@
-name: Import Jarvis source into THE ENGINE
+name: Import Jarvis source into THE ENGINE (one-time trigger)
 
 on:
   push:
