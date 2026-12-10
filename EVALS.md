@@ -1,4 +1,6 @@
-# 🧪 Jarvis Evaluation Report
+# 🧪 THE ENGINE Evaluation Baseline
+
+> **Baseline provenance:** These evaluation results are inherited from the upstream foundation and have not yet been re-run or independently verified against THE ENGINE. Treat them as historical reference data, not as a current THE ENGINE quality claim.
 
 **Generated:** 2026-05-04 (gemma4:e2b column refreshed with retry-aware outcomes from a full `--single` run; gpt-oss:20b column inherited unchanged from the 2026-04-27 regen)
 
