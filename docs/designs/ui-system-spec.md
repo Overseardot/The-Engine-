@@ -1,8 +1,8 @@
-# THE ENGINE — Light UI System Specification
+# THE ENGINE — Dark UI System Specification
 
 **Status:** Design proposal  
 **Target:** Native desktop UI + local browser UI  
-**Visual direction:** Light, calm, professional engineering workspace  
+**Visual direction:** Dark, focused, professional engineering workspace; follow the uploaded HTML chat prototype  
 **Repository:** `Overseardot/The-Engine-`  
 **Implementation gate:** Complete the Elephant design phase and independent Goldfish review before changing source code.
 
@@ -35,7 +35,7 @@ The current repository already contains:
 
 The public website is a crawlable product/marketing site. Its specification prohibits analytics, external scripts/fonts, and forms that collect visitor data. It must remain separate from the interactive local browser companion.
 
-The existing desktop theme is dark graphite with amber accents. The existing chat specification also describes a dark phone-like window. A light redesign therefore requires coordinated changes to the shared theme and affected UI specifications, not just a stylesheet override on one screen.
+The existing desktop theme is dark graphite with amber accents. The existing chat specification also describes a dark phone-like window. A dark redesign therefore requires coordinated changes to the shared theme and affected UI specifications, not just a stylesheet override on one screen.
 
 ## 3. Target architecture
 
@@ -142,24 +142,26 @@ Use the same names and information hierarchy in desktop and browser layouts.
 
 ### Design character
 
-Light, precise, calm, and professional. Avoid a generic consumer chatbot look, excessive gradients, glassmorphism, glowing neon, decorative animation, and oversized rounded cards.
+Dark, precise, calm, and professional. Use the uploaded HTML chat prototype as the visual reference for the overall composition, sidebar, chat history, model selector, welcome state, prompt suggestions, composer, and settings modal. Preserve its visual character while adapting it to THE ENGINE's existing capabilities. Avoid excessive gradients, glassmorphism, glowing neon, decorative animation, and oversized rounded cards.
 
 ### Colour tokens
 
 | Token | Value | Use |
 |---|---|---|
-| `canvas` | `#F6F7F9` | Main application background |
-| `surface` | `#FFFFFF` | Panels and navigation |
-| `surface-muted` | `#F0F2F5` | Secondary panels and hover states |
-| `text-primary` | `#17202B` | Main text |
-| `text-secondary` | `#5F6B78` | Supporting text |
-| `text-muted` | `#87919D` | Metadata and hints |
-| `border` | `#E1E5EA` | Dividers and control borders |
-| `accent` | `#B7791F` | Restrained amber identity accent |
-| `accent-soft` | `#FFF4DF` | Selected/active accent surfaces |
-| `success` | `#23845B` | Ready/success |
-| `warning` | `#A96813` | Attention |
-| `danger` | `#C33D3D` | Errors and destructive actions |
+| `canvas` | Derive from uploaded prototype | Main dark application background |
+| `surface` | Derive from uploaded prototype | Sidebar and primary panels |
+| `surface-muted` | Derive from uploaded prototype | Secondary surfaces and hover states |
+| `text-primary` | Derive from uploaded prototype | Main high-contrast text |
+| `text-secondary` | Derive from uploaded prototype | Supporting text |
+| `text-muted` | Derive from uploaded prototype | Metadata and hints |
+| `border` | Derive from uploaded prototype | Dividers and control borders |
+| `accent` | Amber accent from existing THE ENGINE identity/prototype | Primary accent and active controls |
+| `accent-soft` | Derive from uploaded prototype | Selected/active accent surfaces |
+| `success` | Accessible dark-theme success token | Ready/success |
+| `warning` | Accessible dark-theme warning token | Attention |
+| `danger` | Accessible dark-theme error token | Errors and destructive actions |
+
+Final hex values must be extracted from the uploaded prototype and existing `src/desktop_app/themes.py` during implementation-spec refinement; do not guess them.
 
 All text and interactive states must meet WCAG 2.1 AA contrast requirements. Do not use colour alone to convey status.
 
@@ -174,7 +176,21 @@ All text and interactive states must meet WCAG 2.1 AA contrast requirements. Do 
 
 ### Desktop/web consistency
 
-Maintain one token source of truth in the design specification. Implement equivalent tokens in Qt and CSS; do not attempt to share runtime-specific stylesheet code between PyQt and the browser.
+Maintain one token source of truth in the design specification. Implement equivalent dark tokens in Qt and CSS; do not attempt to share runtime-specific stylesheet code between PyQt and the browser. The uploaded prototype is a visual reference, not an implementation to paste in unchanged.
+
+### Uploaded prototype: reuse and integration constraints
+
+Reuse the prototype's visual hierarchy and interaction concepts, but do not transplant its standalone application logic as the production assistant UI.
+
+The following prototype behaviors must be replaced or reviewed before integration:
+
+- Simulated assistant replies must be removed; every displayed assistant response must come from the existing daemon.
+- Browser-local chat persistence must not become a second source of truth; the daemon-owned conversation remains authoritative.
+- Arbitrary endpoint configuration and browser-held bearer-token behavior must not bypass THE ENGINE's existing configuration, redaction, or credential-handling boundaries.
+- External Tailwind and Google Fonts dependencies must be removed; use local/system assets and CSS so the interface works offline.
+- Dynamic HTML rendering must safely escape or sanitize all assistant, user, and log content. Prefer text nodes for untrusted content.
+- Model names, online indicators, and connection states must be populated from real runtime metadata, never placeholders presented as facts.
+- Attachments, code rendering, and other controls must be connected only when a supported backend operation exists; otherwise hide or clearly disable them.
 
 ## 6. Responsive browser behavior
 
@@ -212,7 +228,7 @@ Maintain one token source of truth in the design specification. Implement equiva
 1. Goldfish reviews this specification without relying on the design conversation. It checks architecture, privacy boundaries, IPC semantics, edge cases, file ownership, and acceptance criteria.
 2. Resolve review findings in this Markdown document before implementation.
 3. Update the affected implementation specs: `desktop_app.spec.md`, `chat_window.spec.md`, and a new `src/web_app/web_app.spec.md`; update the `AGENTS.md` spec registry.
-4. Implement the shared light design tokens and desktop shell in the existing PyQt6 package, preserving all current runtime behavior.
+4. Implement the shared dark design tokens and desktop shell in the existing PyQt6 package, preserving all current runtime behavior.
 5. Implement the loopback-only browser companion and narrow bridge.
 6. Add tests for loopback binding, origin/host rejection, token validation, query busy/cancel behavior, shared conversation behavior, redaction, and desktop/browser lifecycle.
 7. Run the repository's relevant tests, lint/type checks, and desktop smoke test. Capture desktop and browser screenshots at wide and narrow viewports.
@@ -220,7 +236,7 @@ Maintain one token source of truth in the design specification. Implement equiva
 
 ## 10. Acceptance criteria
 
-- Desktop and browser interfaces visibly share the light token system and information architecture.
+- Desktop and browser interfaces visibly share the dark token system and information architecture.
 - Desktop remains functional if the browser companion is disabled or unavailable.
 - Browser UI is reachable only from the same machine and rejects foreign origins/hosts.
 - Both interfaces submit to the same daemon-owned conversation and obey the existing query lock.
