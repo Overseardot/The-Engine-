@@ -52,7 +52,9 @@ The desktop shell becomes a resizable workspace:
 - Responsive collapse of the navigation rail at constrained window sizes.
 - Existing system-tray controls remain available.
 
-The shell must preserve existing entry points and lifecycle behavior for chat, settings, setup, logs, memory, task centre, face/status, updates, and shutdown.
+The existing application is tray-first rather than a conventional main-window app. The tray's current **Chat** action is the entry point for the new workspace; it should open or raise the single workspace window. Do not introduce a second chat instance or a second daemon.
+
+The workspace should replace the current phone-shaped presentation of `ChatWindow` while retaining its public constructor/callback contract where practical. The existing chat implementation's transcript, signal bridge, busy/cancel handling, daemon status updates, and one-time hot-window seeding must be preserved. The shell must preserve existing entry points and lifecycle behavior for chat, settings, setup, logs, memory, task centre, face/status, updates, and shutdown. Secondary workspaces may initially open their existing windows/dialogs rather than duplicating their functionality.
 
 ### 3.2 Browser companion
 
