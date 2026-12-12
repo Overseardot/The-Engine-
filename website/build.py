@@ -1,4 +1,4 @@
-"""Build the public product pages without importing the assistant runtime."""
+"""Build the public THE ENGINE website without importing the assistant runtime."""
 import argparse
 from html import escape
 import json
@@ -10,9 +10,7 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 SOURCE = Path(__file__).resolve().parent
-ROOT = SOURCE.parent
-MANIFEST = '.jarvis-site.json'
-IMAGES = ('face.png', 'chat-window.png', 'setup-provider.png')
+MANIFEST = '.the-engine-site.json'
 
 
 def canonical_base(value):
@@ -95,7 +93,7 @@ def build_site(destination, *, base_url=None):
     ET.register_namespace('', namespace)
     sitemap = ET.Element(f'{{{namespace}}}urlset')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='jarvis-site-', dir=destination.parent) as staging:
+    with tempfile.TemporaryDirectory(prefix='the-engine-site-', dir=destination.parent) as staging:
         bundle = Path(staging)
         for page in site['pages']:
             url = base + page['route']
@@ -109,14 +107,11 @@ def build_site(destination, *, base_url=None):
             if page['key'] == 'home':
                 data.update({
                     'applicationCategory': 'ProductivityApplication',
-                    'operatingSystem': ['macOS', 'Windows', 'Linux'],
                     'sameAs': site['repository'],
-                    'license': source_url + '/LICENSE',
-                    'installUrl': base + routes['getting_started'],
-                    'author': dict({'@type': 'Person'}, **site['author']),
+                    'author': {'@type': 'Organization', 'name': site['author']['name'], 'url': site['author']['url']},
                 })
             values = dict(common, title=escape(page['title']), description=escape(page['description'], quote=True),
-                          canonical=escape(url, quote=True), social_image=escape(base + 'assets/face.png', quote=True),
+                          canonical=escape(url, quote=True),
                           schema=json.dumps(data, ensure_ascii=False).replace('<', '\\u003c'))
             values['body'] = Template((SOURCE / page['template']).read_text()).substitute(common)
             target = bundle / page['route'] / 'index.html'
@@ -126,12 +121,11 @@ def build_site(destination, *, base_url=None):
         assets = bundle / 'assets'
         assets.mkdir()
         shutil.copyfile(SOURCE / 'style.css', assets / 'style.css')
-        for name in IMAGES:
-            shutil.copyfile(ROOT / 'docs/img' / name, assets / name)
+        shutil.copyfile(SOURCE / 'icon.svg', assets / 'icon.svg')
         ET.ElementTree(sitemap).write(bundle / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
         (bundle / '.nojekyll').touch()
-        files = sorted(path.relative_to(bundle).as_posix() for path in bundle.rglob('*') if path.is_file())
-        (bundle / MANIFEST).write_text(json.dumps({'files': files}), encoding='utf-8')
+        generated = sorted(path.relative_to(bundle).as_posix() for path in bundle.rglob('*') if path.is_file())
+        (bundle / MANIFEST).write_text(json.dumps({'files': generated}), encoding='utf-8')
         _owned_output(destination)
         if destination.exists():
             shutil.rmtree(destination)
@@ -140,15 +134,15 @@ def build_site(destination, *, base_url=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='🏗️ Build the Jarvis public product site')
-    parser.add_argument('--output', type=Path, default=ROOT / '_site')
+    parser = argparse.ArgumentParser(description='Build the THE ENGINE public website')
+    parser.add_argument('--output', type=Path, default=SOURCE.parent / '_site')
     parser.add_argument('--base-url')
     args = parser.parse_args()
     try:
         count, base = build_site(args.output, base_url=args.base_url)
     except ValueError as error:
         parser.error(str(error))
-    print(f'✅ Built {count} public pages in {args.output}\n   🌐 Canonical base: {base}')
+    print(f'Built {count} public pages in {args.output}\\nCanonical base: {base}')
 
 
 if __name__ == '__main__':
