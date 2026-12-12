@@ -1,0 +1,27 @@
+name: Validate public website
+
+on:
+  pull_request:
+    paths:
+      - "website/**"
+      - "tests/test_public_website.py"
+      - ".github/workflows/website-checks.yml"
+      - ".github/workflows/public-site.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install pytest PyYAML
+      - name: Validate website
+        run: python -m pytest -q tests/test_public_website.py

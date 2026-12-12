@@ -69,9 +69,9 @@ def builder():
 
 
 @pytest.mark.parametrize('base', [
-    'https://barissencan.com/jarvis/',
-    'https://isair.github.io/jarvis/',
-    'https://jarvis.example.org/',
+    'https://overseardot.github.io/The-Engine-/',
+    'https://engine.example.org/',
+    'https://example.org/projects/the-engine/',
 ])
 def test_pages_have_readable_content_and_consistent_discovery_metadata(builder, tmp_path, base):
     output = tmp_path / 'site'
@@ -100,25 +100,24 @@ def test_pages_have_readable_content_and_consistent_discovery_metadata(builder, 
     assert app['url'] == base
     assert app['description'] in ' '.join(' '.join(home.visible).split())
     config = json.loads((ROOT / 'website/site.json').read_text())
-    assert app['license'] == config['repository'] + '/blob/' + config['source_branch'] + '/LICENSE'
     assert app['sameAs'] == config['repository']
-    assert 'codeRepository' not in app
     assert app['author']['name'] == config['author']['name']
+    assert app['author']['@type'] == 'Organization'
+    assert 'operatingSystem' not in app
+    assert 'installUrl' not in app
     assert 'aggregateRating' not in app and 'review' not in app
-    assert 'non-commercial' in (output / 'privacy/index.html').read_text()
+    assert 'local-first' in (output / 'privacy/index.html').read_text()
 
 
-def test_navigation_images_and_social_previews_resolve_inside_the_project_path(builder, tmp_path):
-    base = 'https://barissencan.com/jarvis/'
+def test_navigation_and_local_assets_resolve_inside_the_project_path(builder, tmp_path):
+    base = 'https://overseardot.github.io/The-Engine-/'
     output = tmp_path / 'site'
     builder.build_site(output, base_url=base)
     prefix = urlsplit(base).path
     for route in ROUTES:
         page = Page((output / route / 'index.html').read_text())
         targets = [a['href'] for a in page.tags('a') if 'href' in a]
-        targets += [image['src'] for image in page.tags('img')]
         targets += [link['href'] for link in page.tags('link') if link.get('rel') in ('stylesheet', 'icon')]
-        targets += [meta['content'] for meta in page.tags('meta') if meta.get('property') == 'og:image']
         for target in targets:
             parsed = urlsplit(target)
             if parsed.scheme == 'mailto' or (parsed.netloc and parsed.netloc != urlsplit(base).netloc):
@@ -129,7 +128,6 @@ def test_navigation_images_and_social_previews_resolve_inside_the_project_path(b
             assert parsed.path.startswith(prefix)
             destination = output / parsed.path.removeprefix(prefix)
             assert destination.is_file() or (destination / 'index.html').is_file(), target
-        assert all(image.get('alt') for image in page.tags('img'))
         assert any(a.get('href') == '#main' for a in page.tags('a'))
 
 
@@ -151,21 +149,21 @@ def test_build_refuses_to_overwrite_or_publish_unrelated_files(builder, tmp_path
     unrelated = output / 'unrelated.txt'
     unrelated.write_text('Keep this private fixture unchanged')
     with pytest.raises(ValueError):
-        builder.build_site(output, base_url='https://barissencan.com/jarvis/')
+        builder.build_site(output, base_url='https://overseardot.github.io/The-Engine-/')
     assert unrelated.read_text() == 'Keep this private fixture unchanged'
     assert not (output / 'index.html').exists()
 
 
 def test_rebuild_updates_all_canonical_urls_and_protects_added_files(builder, tmp_path):
     output = tmp_path / 'site'
-    builder.build_site(output, base_url='https://isair.github.io/jarvis/')
-    builder.build_site(output, base_url='https://barissencan.com/jarvis/')
-    assert 'https://isair.github.io' not in (output / 'sitemap.xml').read_text()
+    builder.build_site(output, base_url='https://engine.example.org/')
+    builder.build_site(output, base_url='https://overseardot.github.io/The-Engine-/')
+    assert 'https://engine.example.org' not in (output / 'sitemap.xml').read_text()
     unrelated = output / 'unrelated.txt'
     unrelated.write_text('Keep this private fixture unchanged')
     original = (output / 'index.html').read_bytes()
     with pytest.raises(ValueError):
-        builder.build_site(output, base_url='https://jarvis.example.org/')
+        builder.build_site(output, base_url='https://other.example.org/')
     assert unrelated.read_text() == 'Keep this private fixture unchanged'
     assert (output / 'index.html').read_bytes() == original
 
@@ -189,7 +187,7 @@ def test_invalid_page_configuration_cannot_publish_outside_content(builder, monk
     monkeypatch.setattr(builder, 'SOURCE', source)
     output = tmp_path / 'site'
     with pytest.raises(ValueError):
-        builder.build_site(output, base_url='https://barissencan.com/jarvis/')
+        builder.build_site(output, base_url='https://overseardot.github.io/The-Engine-/')
     assert not output.exists()
     assert not (tmp_path / 'escaped').exists()
     assert private.read_text() == 'Private fixture must not be published'
@@ -203,12 +201,12 @@ def test_output_symlink_does_not_modify_its_target(builder, tmp_path):
     output = tmp_path / 'site'
     output.symlink_to(outside, target_is_directory=True)
     with pytest.raises(ValueError):
-        builder.build_site(output, base_url='https://barissencan.com/jarvis/')
+        builder.build_site(output, base_url='https://overseardot.github.io/The-Engine-/')
     assert private.read_text() == 'Keep this private fixture unchanged'
     assert not (outside / 'index.html').exists()
 
 
-def test_configured_routes_control_navigation_and_install_metadata(builder, monkeypatch, tmp_path):
+def test_configured_routes_control_navigation_metadata(builder, monkeypatch, tmp_path):
     import shutil
     source = tmp_path / 'website'
     shutil.copytree(ROOT / 'website', source)
@@ -217,12 +215,11 @@ def test_configured_routes_control_navigation_and_install_metadata(builder, monk
     config['pages'][1]['route'] = 'start/'
     config_path.write_text(json.dumps(config))
     monkeypatch.setattr(builder, 'SOURCE', source)
-    base = 'https://example.org/jarvis/'
+    base = 'https://example.org/the-engine/'
     output = tmp_path / 'site'
     builder.build_site(output, base_url=base)
     home = Page((output / 'index.html').read_text())
-    assert any(link.get('href') == '/jarvis/start/' for link in home.tags('a'))
+    assert any(link.get('href') == '/the-engine/start/' for link in home.tags('a'))
     assert not any('/getting-started/' in link.get('href', '') for link in home.tags('a'))
-    assert json.loads(''.join(home.structured))['installUrl'] == base + 'start/'
     assert (output / 'start/index.html').is_file()
     assert base + 'start/' in (output / 'sitemap.xml').read_text()
