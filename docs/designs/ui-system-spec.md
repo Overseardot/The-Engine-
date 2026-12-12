@@ -33,7 +33,7 @@ The current repository already contains:
 - A daemon-owned shared dialogue memory and chat IPC protocol in `src/jarvis/daemon.py`.
 - A static public product website in `website/`, governed by `website/website.spec.md`.
 
-The public website is a crawlable product/marketing site. Its specification prohibits analytics, external scripts/fonts, and forms that collect visitor data. It must remain separate from the interactive local browser companion.
+The public website is a crawlable product/marketing site. Its specification prohibits analytics, external scripts/fonts, and forms that collect visitor data. It must remain separate from the interactive local browser application.
 
 The existing desktop theme is dark graphite with amber accents. The existing chat specification also describes a dark phone-like window. A dark redesign therefore requires coordinated changes to the shared theme and affected UI specifications, not just a stylesheet override on one screen.
 
@@ -147,7 +147,7 @@ Dark, precise, calm, and professional. Use the uploaded HTML chat prototype as t
 | `warning` | `#f59e0b` | `warning` | Attention |
 | `danger` | `#ef4444` | `error` | Errors and destructive actions |
 
-These values are the current shared Qt palette in `src/desktop_app/themes.py`. The uploaded prototype remains the visual reference; if it uses a materially different value for a corresponding token, reconcile that difference before styling the browser companion.
+These values are the current shared Qt palette in `src/desktop_app/themes.py`. The uploaded prototype remains the visual reference; if it uses a materially different value for a corresponding token, reconcile that difference before styling the browser application.
 
 All text and interactive states must meet WCAG 2.1 AA contrast requirements. Do not use colour alone to convey status.
 
