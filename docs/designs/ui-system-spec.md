@@ -1,22 +1,22 @@
 # THE ENGINE — Dark UI System Specification
 
 **Status:** Design proposal  
-**Target:** Rust-native desktop UI first, with shared Rust UI targets for web and mobile  
+**Target:** Rust/Dioxus browser app first, served locally by a Rust backend; desktop and mobile targets later  
 **Visual direction:** Dark, focused, professional engineering workspace; follow the uploaded HTML chat prototype  
 **Repository:** `Overseardot/The-Engine-`  
 **Implementation approach:** Follow `docs/designs/rust-native-migration-architecture.md`. Implement incrementally, preserve existing behaviour, and verify each change with focused tests and a desktop smoke test.
 
 ## 1. Product intent
 
-Create one coherent THE ENGINE interface for desktop and browser use. The UI is a control surface for the existing assistant, not a new assistant runtime or a separate cloud product.
+Create one coherent THE ENGINE browser application first. The UI is a control surface for the existing assistant, not a new assistant runtime or a public hosted multi-user service. The first deployment runs locally on the user's computer and is opened in their browser.
 
 The interface must preserve the repository's product principles:
 
 - Offline-first and privacy-first. No vendor-locked cloud dependency, telemetry, analytics, external fonts, or third-party UI scripts.
 - Voice-first with text chat as a first-class companion. Voice and text remain views of one conversation.
 - The core `jarvis` package remains independent of UI packages.
-- The desktop application remains usable without the browser interface.
-- The long-term UI is a shared Rust/Dioxus application targeting desktop first, followed by web and mobile. It is not the public marketing website or a hosted multi-user service.
+- The existing PyQt6 desktop application remains available as a rollback path during the browser-first migration.
+- The first UI is Dioxus WebAssembly served by a local Rust/Axum host. Shared Rust UI and application code can later power desktop and mobile targets. It is not the public marketing website or a hosted multi-user service.
 - Existing runtime capabilities must be discovered and represented honestly. The UI must not imply that 3D generation, animation, skill installation, or other future capabilities are already implemented if the runtime does not expose them.
 
 Visible product branding is **THE ENGINE — Professional Engineering Intelligence**. Existing internal Python package names and daemon contracts remain unchanged in this UI project.
@@ -39,36 +39,37 @@ The existing desktop theme is dark graphite with amber accents. The existing cha
 
 ## 3. Target architecture
 
-The technology migration is defined by `docs/designs/rust-native-migration-architecture.md`. That document is authoritative for the Rust workspace, Dioxus targets, Python compatibility bridge, ownership boundaries, and migration stages.
+The technology migration is defined by `docs/designs/rust-native-migration-architecture.md`. That document is authoritative for the Rust workspace, Dioxus browser target, Axum local server, Python compatibility bridge, ownership boundaries, and migration stages.
 
-This document defines the visual system and information architecture. It must not be read as a requirement to preserve PyQt6 or to build a separate Flask browser companion.
+This document defines the visual system and information architecture.
 
-### 3.1 Target UI
+### 3.1 Browser-first UI
 
-- Build the application interface in Rust with Dioxus components and local CSS/assets.
-- Target the Dioxus desktop app first on Windows.
-- Keep components platform-neutral so the same UI can be compiled for web and, later, mobile.
-- Put OS-specific functions such as tray, notifications, file dialogs, and startup behind Rust platform adapters.
-- Do not introduce a React/TypeScript frontend as the permanent UI architecture.
-- The existing PyQt6 app remains a rollback/compatibility path during migration, then is retired after feature parity.
+- Build the first application interface in Rust with Dioxus Web, compiled to WebAssembly.
+- Serve the compiled app from the local Rust/Axum process; the browser is the client and Rust owns application state.
+- Use local CSS, fonts, icons, and assets only. Do not add external scripts, fonts, analytics, or CDN dependencies.
+- The first release runs on the user's computer and binds to loopback only. It is not publicly accessible by default.
+- Do not introduce a permanent React/TypeScript frontend.
+- The existing PyQt6 app remains a rollback path during migration and is retired only after browser feature parity and Rust capability migration.
 
 ### 3.2 Assistant integration
 
-- UI actions call typed Rust application use cases; they do not access databases, provider credentials, or Python internals directly.
+- UI actions call typed, versioned same-origin Rust API operations; they do not access databases, provider credentials, or Python internals directly.
+- Runtime/chat/task updates arrive through typed server-sent events (SSE).
 - During migration, Rust supervises the existing Python daemon through the versioned local sidecar protocol defined in the Rust migration architecture.
 - The Python daemon remains the sole owner of its conversation memory and query lock until the Rust runtime takes ownership through a tested cutover.
 - The interface never fabricates model responses, status, capability availability, or task progress.
 
-### 3.3 Platform boundaries
+### 3.3 Deployment boundaries
 
-- Desktop-first delivery is the initial target.
-- The web target uses the same Rust UI and typed application interfaces; it must not become a second source of truth.
-- Mobile targets are added after desktop lifecycle, storage, permissions, and platform adapters are stable.
-- The public `website/` remains a separate static marketing site.
+- The local web host binds only to loopback and validates Host/Origin, session access, and state-changing requests.
+- The static public `website/` remains a separate marketing site and must not host private assistant state or secrets.
+- A future remotely hosted mode is a separate architecture requiring authentication, tenant isolation, remote secret management, and explicit security review.
+- Desktop and mobile targets are later delivery stages that reuse the shared Rust UI and application core through platform adapters.
  
 ## 4. Information architecture
 
-Use the same names and information hierarchy in desktop and browser layouts.
+Use the following names and information hierarchy in the browser app. Preserve these names when later adding desktop and mobile targets.
 
 ### Primary navigation
 
@@ -84,7 +85,7 @@ Use the same names and information hierarchy in desktop and browser layouts.
 - THE ENGINE wordmark and concise descriptor.
 - Assistant availability state: Starting, Ready/Listening, Paused, Busy, Stopped, or Error as supported by actual runtime signals.
 - Explicit voice-listening state and pause/resume action where the current runtime permits it.
-- Browser launch action in desktop only.
+- Local web app connection and server status, clearly labelled. Desktop-only launch controls may be added when a desktop shell exists.
 - No fabricated online/cloud status. Local and user-configured endpoint status must be labelled accurately.
 
 ### Chat workspace
@@ -210,27 +211,28 @@ The following prototype behaviors must be replaced or reviewed before integratio
 
 ## 9. Implementation sequence
 
-Follow the migration stages in `docs/designs/rust-native-migration-architecture.md`:
+Follow the browser-first migration stages in `docs/designs/rust-native-migration-architecture.md`:
 
 1. Establish a reproducible baseline for the current Python assistant and its user data.
-2. Add the Rust workspace and Dioxus desktop shell with the dark visual system.
-3. Add the supervised, versioned Python compatibility bridge and connect real chat/status/cancel events.
-4. Move configuration, application lifecycle, memory, model orchestration, tools, and voice into Rust in separate tested stages.
-5. Add web and mobile targets after the desktop application core is stable.
-6. Retire PyQt6 and the Python runtime only after capability parity, data migration, and rollback checks pass.
+2. Add the Rust workspace, Dioxus Web app, and Axum local host with the dark visual system.
+3. Secure the loopback web host and add the supervised, versioned Python compatibility bridge.
+4. Connect real chat/status/SSE/cancel events; keep the Python daemon as the conversation owner initially.
+5. Move configuration, application lifecycle, memory, model orchestration, tools, and voice into Rust in separate tested stages.
+6. Add desktop and mobile targets after the browser app and shared Rust application core are stable.
+7. Retire PyQt6 and the Python runtime only after capability parity, data migration, and rollback checks pass.
 
 Use the ordinary development cycle: design, build, test, improve. Do not deploy the public product website as part of the application migration.
 
 ## 10. Acceptance criteria
 
 - The desktop UI is implemented in Rust/Dioxus and follows the dark visual system.
-- The first Rust desktop build works on Windows and accurately reports runtime availability.
-- The Rust UI can submit a real request to the existing Python assistant through the supervised bridge.
+- The first Rust web app runs in a browser on Windows through a loopback-only Axum host and accurately reports runtime availability.
+- The browser UI can submit a real request to the existing Python assistant through the supervised bridge and receive streamed events.
 - Chat busy, failure, stopped, and cancellation states reflect real runtime events.
 - The Python daemon remains the sole conversation owner until the Rust memory/runtime cutover is complete.
 - No UI path fabricates assistant replies, model names, capability availability, or progress.
 - Secrets and unredacted private data are not exposed to UI components or logs.
 - Existing user data, settings, voice, memory, task handling, tools, and tray lifecycle remain usable during migration.
-- Web and mobile use the shared Rust UI/application contracts and are introduced only after desktop stability.
+- Desktop and mobile later use the shared Rust UI/application contracts and are introduced only after browser and core stability.
 - PyQt6 and Python runtime dependencies are removed only after their capabilities have migrated and parity tests pass.
 - The public product website remains static and separate.
