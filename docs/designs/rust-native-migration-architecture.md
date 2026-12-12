@@ -2,7 +2,7 @@
 
 **Status:** Proposed target architecture  
 **Repository:** `Overseardot/The-Engine-`  
-**Target:** Windows, Linux, macOS; web and mobile interfaces as the product matures  
+**Target:** Browser-first local web app; desktop shell and mobile interfaces follow  
 **Migration principle:** Replace subsystems incrementally while keeping a working assistant at every milestone.
 
 ## 1. Executive decision
@@ -11,9 +11,10 @@ Move THE ENGINE toward a Rust-native application and runtime.
 
 The target stack is:
 
-- **UI:** Dioxus, written in Rust, with HTML/CSS styling.
-- **Desktop and mobile shell:** Dioxus platform targets and their supported system integrations.
-- **Web:** Dioxus web target compiled to WebAssembly.
+- **UI:** Dioxus web, written in Rust and compiled to WebAssembly, with local HTML/CSS styling.
+- **Local web host/API:** Axum + Tokio Rust server, serving the UI and owning application services on the user's machine.
+- **Desktop shell later:** Reuse the shared Dioxus UI and Rust application core in a desktop target after the browser workflow is stable.
+- **Mobile later:** Evaluate Dioxus mobile targets after desktop and platform capability work.
 - **Application core:** Rust workspace using Tokio for asynchronous orchestration.
 - **Persistence:** SQLite, accessed through a Rust-owned repository/data layer.
 - **Model access:** provider adapters for local inference and remote OpenAI-compatible or vendor APIs.
@@ -22,7 +23,9 @@ The target stack is:
 
 Dioxus is selected as the first UI candidate because its current framework supports web, desktop, and mobile from a Rust codebase. Its default desktop/mobile rendering uses a WebView; its alternative WGPU renderer is experimental and is not a foundation requirement for this migration. See the official Dioxus platform overview: https://dioxuslabs.com/ and https://docs.rs/dioxus/latest/dioxus/.
 
-This is a target architecture, not a claim that every platform target or native capability is already production-ready. Confirm current platform support and build prerequisites with a small technical spike before committing to a release matrix.
+The first product is a local web application: a Rust process starts on the user's computer, binds only to loopback, serves the Dioxus WebAssembly UI, and exposes a same-origin API. The browser is the client; the Rust process remains the authority for state, credentials, memory, and model access. This is not a public hosted multi-user service. A later hosted deployment is a separate operating mode requiring explicit authentication, tenant isolation, remote secret management, and deployment hardening.
+
+This is a target architecture, not a claim that every platform target or native capability is already production-ready. Confirm current framework versions and build prerequisites with a small technical spike before committing to a release matrix.
 
 ## 2. Existing system and migration constraints
 
@@ -53,26 +56,27 @@ These existing responsibilities must be mapped to explicit Rust modules before i
 ```text
 the-engine/
 ├── apps/
-│   ├── desktop/                 # Dioxus desktop entry point
-│   ├── web/                     # Dioxus WebAssembly entry point
-│   └── mobile/                  # Dioxus mobile entry point (later milestone)
+│   ├── web/                      # Dioxus WebAssembly browser app (first UI)
+│   ├── desktop/                  # Dioxus desktop shell (later)
+│   └── mobile/                   # Dioxus mobile entry point (later)
 ├── crates/
-│   ├── engine-app/              # Application state and use cases
-│   ├── engine-domain/           # Core types and domain rules
-│   ├── engine-runtime/          # Agent loop, planning and execution
-│   ├── engine-models/           # Provider and local inference adapters
-│   ├── engine-memory/           # Conversation, diary, retrieval and storage
-│   ├── engine-tools/            # Built-in tool contracts and execution
-│   ├── engine-skills/           # Skill manifests, permissions and loading
-│   ├── engine-voice/            # Audio capture, ASR and speech output
-│   ├── engine-platform/         # OS integration, files, process and tray
-│   ├── engine-config/           # Typed config, migration and secrets
-│   ├── engine-events/           # Typed application events
-│   └── engine-python-bridge/    # Temporary sidecar protocol and supervisor
-├── legacy-python/               # Existing Python package during transition
-├── migrations/                  # Versioned database migrations
-├── assets/                      # Local fonts, icons and static resources
-└── Cargo.toml                   # Rust workspace
+│   ├── engine-server/            # Axum local web host, HTTP API and event stream
+│   ├── engine-app/               # Application state and use cases
+│   ├── engine-domain/            # Core types and domain rules
+│   ├── engine-runtime/            # Agent loop, planning and execution
+│   ├── engine-models/             # Provider and local inference adapters
+│   ├── engine-memory/             # Conversation, diary, retrieval and storage
+│   ├── engine-tools/              # Built-in tool contracts and execution
+│   ├── engine-skills/             # Skill manifests, permissions and loading
+│   ├── engine-voice/              # Audio capture, ASR and speech output
+│   ├── engine-platform/           # OS integration, files, process and browser launch
+│   ├── engine-config/             # Typed config, migration and secrets
+│   ├── engine-events/             # Typed application events
+│   └── engine-python-bridge/      # Temporary sidecar protocol and supervisor
+├── legacy-python/                 # Existing Python package during transition
+├── migrations/                    # Versioned database migrations
+├── assets/                        # Local fonts, icons and static resources
+└── Cargo.toml                     # Rust workspace
 ```
 
 This is the intended destination layout. The first implementation should not move the whole Python tree immediately. Keep the existing `src/jarvis/` and `src/desktop_app/` in place while the Rust workspace is introduced alongside them. Move or delete legacy files only after the owning Rust capability is complete and the old entry points are no longer needed.
@@ -195,9 +199,11 @@ Response and event envelopes use the same protocol/version/request ID and a type
 
 During transition, maintain a checked-in table with: capability, current owner, target owner, bridge operation, data owner, parity tests, migration status. The table is the source of truth for which side implements each capability.
 
-## 6. UI architecture
+## 6. Web-first UI and local server architecture
 
-Use Dioxus components written in Rust and local CSS/assets.
+### 6.1 Browser application
+
+Build the first production interface as a Dioxus web application written in Rust and compiled to WebAssembly. Use local CSS, icons, and fonts; do not depend on external scripts, fonts, analytics, or CDN assets.
 
 The interface follows the uploaded dark prototype: left navigation, conversation history, assistant/model header, centered first-use state, prompt suggestions, multiline composer, attachment affordances only when implemented, and settings surfaces.
 
@@ -209,17 +215,42 @@ Initial navigation:
 - Models
 - Settings
 
-The UI consumes typed application state and events. It does not store a second authoritative conversation in browser local storage. User preferences may be cached locally only where explicitly allowed and must reconcile with the Rust configuration owner.
+The UI consumes typed API responses and server-sent events. It does not store a second authoritative conversation in browser local storage. User preferences may be cached locally only where explicitly allowed and must reconcile with the Rust configuration owner.
 
 The UI must show actual runtime state. If a feature is not implemented or a provider is unavailable, display that truthfully rather than rendering simulated output or placeholder model names.
 
-### Desktop first, shared UI code
+### 6.2 Rust local web host
 
-1. Ship the Dioxus desktop target first on Windows.
-2. Keep UI components platform-neutral wherever possible.
-3. Put tray, notifications, file dialogs, startup, and OS integration behind `engine-platform`.
-4. Add the web target after the app core API is stable.
-5. Add Android/iOS targets after desktop lifecycle, storage, permissions, and platform adapters are tested.
+`engine-server` uses Axum and Tokio to:
+- Serve the compiled Dioxus web assets.
+- Expose versioned same-origin HTTP endpoints for application use cases.
+- Stream runtime/chat/task events using Server-Sent Events (SSE) initially.
+- Accept cancellation and other state-changing operations through explicit HTTP commands.
+- Start and supervise the temporary Python sidecar.
+- Own process lifecycle, configuration, credentials, and application state.
+
+The server binds to `127.0.0.1` (and `::1` where supported) only. It must never bind to `0.0.0.0` by default. It should choose an available port and launch the browser at the exact local origin. The chosen port and browser launch token must be communicated to the browser securely; do not place provider credentials in URLs.
+
+Use a versioned API namespace such as `/api/v1`. Define typed request/response schemas for health, capabilities, chat submission, conversation retrieval, cancellation, runtime status, activity, settings, models, and tasks. SSE events carry typed event names and IDs so clients can reconnect without duplicating completed messages. Keep request IDs and idempotency rules for state-changing operations.
+
+Do not add a public remote API or cloud account system in this first milestone. If a hosted mode is added later, design it as a distinct deployment profile with authentication, user/tenant isolation, per-user storage, rate limits, remote secret storage, and explicit network exposure controls.
+
+### 6.3 Browser and server security
+
+- Validate the request `Host` and `Origin` against the exact loopback origin.
+- Use a per-launch random session capability for browser-to-local-server access; keep it out of referrer-bearing URLs and logs. Prefer a secure bootstrap mechanism such as a one-time local handoff followed by an HttpOnly, SameSite=Strict cookie.
+- Protect state-changing routes against CSRF; reject cross-origin requests and unexpected content types.
+- Set restrictive CSP and security headers; serve all app assets locally.
+- Do not enable permissive CORS.
+- Do not expose credentials, raw config secrets, or unrestricted filesystem/process APIs to the browser.
+- Bound request bodies, event queues, uploads, tool outputs, and connection lifetimes.
+- Provide a clear stop/shutdown control and safe behaviour when the browser tab closes or reconnects.
+
+### 6.4 Later application targets
+
+1. Ship and stabilize the local browser app first.
+2. Add the Dioxus desktop target using the same shared UI components and Rust application core; provide tray, notifications, startup, and native file dialogs through `engine-platform`.
+3. Add Android/iOS targets after application lifecycle, storage, permissions, and platform adapters are stable.
 
 Dioxus supports multiple targets, but shared UI code does not mean every OS capability is identical. Platform-specific functions must be explicit adapters with feature checks and fallbacks.
 
@@ -246,8 +277,8 @@ Keep audio device access and callbacks outside the UI. Use Rust-native libraries
 - Use safe text rendering; sanitize any supported Markdown/HTML renderer.
 - Bound file sizes, prompt sizes, tool output, timeouts, and event queues.
 - Use structured, redacted logs.
-- Bind any optional local HTTP endpoint to loopback only and protect state-changing operations.
-- Apply restrictive Content Security Policy and Tauri/Dioxus platform permissions appropriate to the chosen target.
+- Bind the initial web host to loopback only; validate Host/Origin, use a per-launch browser session capability, and protect state-changing operations against CSRF.
+- Apply a restrictive Content Security Policy and security headers; disallow permissive CORS and external scripts.
 - Keep the static public marketing site separate from the private local assistant application.
 
 ## 9. Migration stages
@@ -262,15 +293,17 @@ Keep audio device access and callbacks outside the UI. Use Rust-native libraries
 
 **Exit:** baseline tests and a repeatable manual smoke-test checklist exist.
 
-### Stage 1 — Rust workspace and UI shell
+### Stage 1 — Rust workspace and browser shell
 
-- Add the Cargo workspace and Dioxus desktop application without deleting Python.
-- Create the dark design tokens and main navigation.
+- Add the Cargo workspace, Dioxus web application, and Axum local web host without deleting Python.
+- Serve the compiled browser app from the Rust process on loopback.
+- Create the dark design tokens and primary navigation.
 - Implement empty, loading, unavailable, busy, and error states.
-- Add app-level traits and event types.
+- Add app-level traits, typed API contracts, and event types.
+- Add same-origin, Host/Origin, session bootstrap, and CSRF protections before exposing state-changing routes.
 - Use real runtime metadata where available; do not simulate chat replies.
 
-**Exit:** the Rust desktop shell launches on Windows and can display honest runtime availability.
+**Exit:** the Rust server launches on Windows, opens the browser UI, binds only to loopback, and displays honest runtime availability.
 
 ### Stage 2 — Python bridge
 
@@ -279,7 +312,7 @@ Keep audio device access and callbacks outside the UI. Use Rust-native libraries
 - Bridge status, chat submission, reply events, busy state, cancellation, and graceful shutdown.
 - Ensure the daemon remains the sole owner of conversation memory and query locking during this stage.
 
-**Exit:** the Dioxus UI can complete a real chat turn through the existing assistant and can cancel it without killing the daemon.
+**Exit:** the browser UI can complete a real chat turn through the existing assistant, receive streamed events, reconnect safely, and cancel a turn without killing the daemon.
 
 ### Stage 3 — Rust application services and configuration
 
@@ -361,18 +394,22 @@ A capability is considered migrated only when its parity tests pass, its data ow
 | Audio ecosystem requires native FFI | Isolate audio/ASR/TTS behind traits and use narrow adapters |
 | Data loss during database conversion | Backups, transactional migrations, idempotent import and restore tests |
 | Two runtimes mutate the same memory | Single-writer ownership table and explicit cutover |
-| Mobile parity takes longer than desktop | Desktop-first; shared core and UI with explicit platform adapters |
+| Browser/server lifecycle and local-origin security | Loopback-only binding, per-launch session capability, Host/Origin validation, CSRF protection and security tests |
+| Mobile parity takes longer than desktop | Browser-first; later targets share core and UI with explicit platform adapters |
 | Skill execution becomes a security boundary | Manifest permissions, sandboxing, explicit user approval and audit logs |
 
 ## 12. First implementation deliverables
 
 The first coding milestone should be deliberately small:
 
-1. Add a Rust workspace with `engine-domain`, `engine-app`, `engine-python-bridge`, and a Dioxus desktop app.
-2. Create the dark UI shell that matches the supplied prototype.
-3. Start the existing Python daemon as a supervised child process.
-4. Complete a real chat request and cancellation through the bridge.
-5. Add integration tests for bridge framing, busy responses, cancellation, daemon crash, and graceful shutdown.
-6. Keep the existing PyQt6 application available as the rollback path.
+1. Add a Rust workspace with `engine-domain`, `engine-app`, `engine-server`, `engine-python-bridge`, and a Dioxus web app.
+2. Create the dark browser UI shell that matches the supplied prototype.
+3. Start the Rust server on loopback, serve the web assets, and launch the user's browser.
+4. Implement the protected same-origin API and SSE event stream.
+5. Start the existing Python daemon as a supervised child process.
+6. Complete a real chat request, streamed response, reconnect, and cancellation through the bridge.
+7. Add integration tests for API security, bridge framing, busy responses, cancellation, daemon crash, and graceful shutdown.
+8. Keep the existing PyQt6 application available as the rollback path.
 
-Do not port model inference, SQLite schemas, audio, or all tools in this first milestone. Prove the Rust app can safely host and operate the existing assistant first.
+Do not port model inference, SQLite schemas, audio, or all tools in this first milestone. Prove the Rust web host can safely operate the existing assistant first.
+
