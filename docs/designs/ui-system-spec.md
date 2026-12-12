@@ -146,22 +146,25 @@ Dark, precise, calm, and professional. Use the uploaded HTML chat prototype as t
 
 ### Colour tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `canvas` | Derive from uploaded prototype | Main dark application background |
-| `surface` | Derive from uploaded prototype | Sidebar and primary panels |
-| `surface-muted` | Derive from uploaded prototype | Secondary surfaces and hover states |
-| `text-primary` | Derive from uploaded prototype | Main high-contrast text |
-| `text-secondary` | Derive from uploaded prototype | Supporting text |
-| `text-muted` | Derive from uploaded prototype | Metadata and hints |
-| `border` | Derive from uploaded prototype | Dividers and control borders |
-| `accent` | Amber accent from existing THE ENGINE identity/prototype | Primary accent and active controls |
-| `accent-soft` | Derive from uploaded prototype | Selected/active accent surfaces |
-| `success` | Accessible dark-theme success token | Ready/success |
-| `warning` | Accessible dark-theme warning token | Attention |
-| `danger` | Accessible dark-theme error token | Errors and destructive actions |
+| Token | Value | Existing Qt token | Use |
+|---|---|---|---|
+| `canvas` | `#0a0b0f` | `bg_primary` | Main dark application background |
+| `surface` | `#12141a` | `bg_secondary` | Sidebar and primary panels |
+| `surface-muted` | `#1a1d26` | `bg_tertiary` | Secondary surfaces |
+| `surface-card` | `#161920` | `bg_card` | Cards and grouped content |
+| `surface-hover` | `#1e222c` | `bg_hover` | Hover and selected surfaces |
+| `text-primary` | `#f4f4f5` | `text_primary` | Main high-contrast text |
+| `text-secondary` | `#a1a1aa` | `text_secondary` | Supporting text |
+| `text-muted` | `#71717a` | `text_muted` | Metadata and hints |
+| `border` | `#27272a` | `border` | Dividers and control borders |
+| `accent` | `#f59e0b` | `accent_primary` | Primary accent and active controls |
+| `accent-strong` | `#fbbf24` | `accent_secondary` | Accent emphasis and hover |
+| `accent-muted` | `#92400e` | `accent_muted` | Subtle accent details |
+| `success` | `#22c55e` | `success` | Ready/success |
+| `warning` | `#f59e0b` | `warning` | Attention |
+| `danger` | `#ef4444` | `error` | Errors and destructive actions |
 
-Final hex values must be extracted from the uploaded prototype and existing `src/desktop_app/themes.py` during implementation-spec refinement; do not guess them.
+These values are the current shared Qt palette in `src/desktop_app/themes.py`. The uploaded prototype remains the visual reference; if it uses a materially different value for a corresponding token, reconcile that difference before styling the browser companion.
 
 All text and interactive states must meet WCAG 2.1 AA contrast requirements. Do not use colour alone to convey status.
 
