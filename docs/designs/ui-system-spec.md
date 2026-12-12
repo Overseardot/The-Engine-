@@ -1,10 +1,10 @@
 # THE ENGINE — Dark UI System Specification
 
 **Status:** Design proposal  
-**Target:** Native desktop UI + local browser UI  
+**Target:** Rust-native desktop UI first, with shared Rust UI targets for web and mobile  
 **Visual direction:** Dark, focused, professional engineering workspace; follow the uploaded HTML chat prototype  
 **Repository:** `Overseardot/The-Engine-`  
-**Implementation approach:** Implement incrementally, preserve existing behaviour, and verify each change with focused tests and a desktop smoke test.
+**Implementation approach:** Follow `docs/designs/rust-native-migration-architecture.md`. Implement incrementally, preserve existing behaviour, and verify each change with focused tests and a desktop smoke test.
 
 ## 1. Product intent
 
@@ -16,7 +16,7 @@ The interface must preserve the repository's product principles:
 - Voice-first with text chat as a first-class companion. Voice and text remain views of one conversation.
 - The core `jarvis` package remains independent of UI packages.
 - The desktop application remains usable without the browser interface.
-- The browser interface is a local companion served by the desktop application on loopback. It is not the public marketing website and is not a hosted multi-user service.
+- The long-term UI is a shared Rust/Dioxus application targeting desktop first, followed by web and mobile. It is not the public marketing website or a hosted multi-user service.
 - Existing runtime capabilities must be discovered and represented honestly. The UI must not imply that 3D generation, animation, skill installation, or other future capabilities are already implemented if the runtime does not expose them.
 
 Visible product branding is **THE ENGINE — Professional Engineering Intelligence**. Existing internal Python package names and daemon contracts remain unchanged in this UI project.
@@ -39,53 +39,33 @@ The existing desktop theme is dark graphite with amber accents. The existing cha
 
 ## 3. Target architecture
 
-### 3.1 Desktop
+The technology migration is defined by `docs/designs/rust-native-migration-architecture.md`. That document is authoritative for the Rust workspace, Dioxus targets, Python compatibility bridge, ownership boundaries, and migration stages.
 
-Keep the existing PyQt6 application and tray lifecycle. Redesign the existing windows and navigation in place; do not replace the runtime, daemon, setup flow, or settings metadata system.
+This document defines the visual system and information architecture. It must not be read as a requirement to preserve PyQt6 or to build a separate Flask browser companion.
 
-The desktop shell becomes a resizable workspace:
+### 3.1 Target UI
 
-- Left navigation rail on normal desktop widths.
-- Main content area for the selected workspace.
-- Compact header with assistant identity, runtime state, and primary controls.
-- A persistent composer when the Chat workspace is active.
-- Responsive collapse of the navigation rail at constrained window sizes.
-- Existing system-tray controls remain available.
+- Build the application interface in Rust with Dioxus components and local CSS/assets.
+- Target the Dioxus desktop app first on Windows.
+- Keep components platform-neutral so the same UI can be compiled for web and, later, mobile.
+- Put OS-specific functions such as tray, notifications, file dialogs, and startup behind Rust platform adapters.
+- Do not introduce a React/TypeScript frontend as the permanent UI architecture.
+- The existing PyQt6 app remains a rollback/compatibility path during migration, then is retired after feature parity.
 
-The existing application is tray-first rather than a conventional main-window app. The tray's current **Chat** action is the entry point for the new workspace; it should open or raise the single workspace window. Do not introduce a second chat instance or a second daemon.
+### 3.2 Assistant integration
 
-The workspace should replace the current phone-shaped presentation of `ChatWindow` while retaining its public constructor/callback contract where practical. The existing chat implementation's transcript, signal bridge, busy/cancel handling, daemon status updates, and one-time hot-window seeding must be preserved. The shell must preserve existing entry points and lifecycle behavior for chat, settings, setup, logs, memory, task centre, face/status, updates, and shutdown. Secondary workspaces may initially open their existing windows/dialogs rather than duplicating their functionality.
+- UI actions call typed Rust application use cases; they do not access databases, provider credentials, or Python internals directly.
+- During migration, Rust supervises the existing Python daemon through the versioned local sidecar protocol defined in the Rust migration architecture.
+- The Python daemon remains the sole owner of its conversation memory and query lock until the Rust runtime takes ownership through a tested cutover.
+- The interface never fabricates model responses, status, capability availability, or task progress.
 
-### 3.2 Browser companion
+### 3.3 Platform boundaries
 
-Add a separate local web UI package under `src/web_app/`. It is served by a loopback-only Flask server owned and started by the desktop application when the user explicitly opens **Open in browser**.
-
-The web companion:
-
-- Binds only to loopback interfaces; never binds to `0.0.0.0`, a LAN address, or a public interface.
-- Uses same-origin requests and rejects foreign Origin/Referer and cross-site browser requests, following the existing Memory Viewer protection pattern.
-- Uses a per-launch unpredictable access token or equivalent same-user local authorization for state-changing requests. Do not place secrets in query strings or logs.
-- Does not expose arbitrary filesystem, shell, model-provider, or MCP operations through generic endpoints.
-- Does not start a second daemon or maintain a second conversation.
-- Does not become a public website or require a remote server.
-- Is stopped with the owning desktop application and reports unavailable state if the desktop/daemon is not running.
-
-The public `website/` directory remains a static product website and is not repurposed as the application.
-
-### 3.3 Shared assistant boundary
-
-The desktop UI and browser UI must call the same application-level adapter owned by the desktop application. The adapter routes submissions and cancellation through the existing daemon integration:
-
-- Bundled mode uses the existing daemon callbacks.
-- Subprocess mode uses the existing `__CHAT_QUERY__:`, `__CHAT_CANCEL__`, and `__CHAT__:` IPC channel.
-- The daemon continues to own the single dialogue memory, query lock, redaction, cancellation, and reply execution.
-- The UI must not read or write the dialogue database directly to simulate a conversation.
-- No UI package may be imported by `src/jarvis/`.
-
-The browser bridge may expose only narrowly scoped operations required by the interface: read assistant/runtime status, read the current in-memory conversation view, submit one text query, cancel the active query, and open explicitly supported existing views. Rewind and other stateful controls must be exposed only if the bridge can preserve the existing daemon semantics exactly.
-
-The existing daemon's one-query-at-a-time rule remains authoritative. A busy response must be visible and must never silently queue or discard a message.
-
+- Desktop-first delivery is the initial target.
+- The web target uses the same Rust UI and typed application interfaces; it must not become a second source of truth.
+- Mobile targets are added after desktop lifecycle, storage, permissions, and platform adapters are stable.
+- The public `website/` remains a separate static marketing site.
+ 
 ## 4. Information architecture
 
 Use the same names and information hierarchy in desktop and browser layouts.
@@ -230,24 +210,27 @@ The following prototype behaviors must be replaced or reviewed before integratio
 
 ## 9. Implementation sequence
 
-1. Refine the affected implementation specs: `desktop_app.spec.md`, `chat_window.spec.md`, and a new `src/web_app/web_app.spec.md`; keep the `AGENTS.md` spec registry accurate.
-2. Implement the shared dark design tokens and desktop workspace shell in the existing PyQt6 package, preserving current runtime behaviour.
-3. Connect the desktop chat view to the existing daemon callbacks and IPC; remove any simulated or placeholder conversation behaviour.
-4. Implement the loopback-only browser companion and narrow bridge only after the desktop adapter is working and tested.
-5. Add focused tests for navigation, chat busy/cancel behaviour, shared conversation behaviour, redaction, browser loopback binding, origin/host rejection, token validation, and desktop/browser lifecycle.
-6. Run the repository's relevant tests, lint/type checks, and desktop smoke test. Capture desktop and browser screenshots at wide and narrow viewports.
-7. Do not merge or deploy the public product website as part of this UI change.
+Follow the migration stages in `docs/designs/rust-native-migration-architecture.md`:
+
+1. Establish a reproducible baseline for the current Python assistant and its user data.
+2. Add the Rust workspace and Dioxus desktop shell with the dark visual system.
+3. Add the supervised, versioned Python compatibility bridge and connect real chat/status/cancel events.
+4. Move configuration, application lifecycle, memory, model orchestration, tools, and voice into Rust in separate tested stages.
+5. Add web and mobile targets after the desktop application core is stable.
+6. Retire PyQt6 and the Python runtime only after capability parity, data migration, and rollback checks pass.
+
+Use the ordinary development cycle: design, build, test, improve. Do not deploy the public product website as part of the application migration.
 
 ## 10. Acceptance criteria
 
-- Desktop and browser interfaces visibly share the dark token system and information architecture.
-- Desktop remains functional if the browser companion is disabled or unavailable.
-- Browser UI is reachable only from the same machine and rejects foreign origins/hosts.
-- Both interfaces submit to the same daemon-owned conversation and obey the existing query lock.
-- Busy, failure, stopped, paused, and cancellation states are represented accurately.
-- Stop never shuts down the daemon or voice listener.
-- No secrets or unredacted query content are exposed by the browser bridge or logs.
-- Existing settings metadata, unknown-key preservation, setup flow, memory viewer, task centre, and tray lifecycle remain intact.
-- No unimplemented capability is represented as working.
+- The desktop UI is implemented in Rust/Dioxus and follows the dark visual system.
+- The first Rust desktop build works on Windows and accurately reports runtime availability.
+- The Rust UI can submit a real request to the existing Python assistant through the supervised bridge.
+- Chat busy, failure, stopped, and cancellation states reflect real runtime events.
+- The Python daemon remains the sole conversation owner until the Rust memory/runtime cutover is complete.
+- No UI path fabricates assistant replies, model names, capability availability, or progress.
+- Secrets and unredacted private data are not exposed to UI components or logs.
+- Existing user data, settings, voice, memory, task handling, tools, and tray lifecycle remain usable during migration.
+- Web and mobile use the shared Rust UI/application contracts and are introduced only after desktop stability.
+- PyQt6 and Python runtime dependencies are removed only after their capabilities have migrated and parity tests pass.
 - The public product website remains static and separate.
-- Tests cover the above boundaries and pass on supported desktop platforms.
