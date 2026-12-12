@@ -4,7 +4,7 @@
 **Target:** Native desktop UI + local browser UI  
 **Visual direction:** Dark, focused, professional engineering workspace; follow the uploaded HTML chat prototype  
 **Repository:** `Overseardot/The-Engine-`  
-**Implementation gate:** Complete the Elephant design phase and independent Goldfish review before changing source code.
+**Implementation approach:** Implement incrementally, preserve existing behaviour, and verify each change with focused tests and a desktop smoke test.
 
 ## 1. Product intent
 
@@ -225,14 +225,13 @@ The following prototype behaviors must be replaced or reviewed before integratio
 
 ## 9. Implementation sequence
 
-1. Goldfish reviews this specification without relying on the design conversation. It checks architecture, privacy boundaries, IPC semantics, edge cases, file ownership, and acceptance criteria.
-2. Resolve review findings in this Markdown document before implementation.
-3. Update the affected implementation specs: `desktop_app.spec.md`, `chat_window.spec.md`, and a new `src/web_app/web_app.spec.md`; update the `AGENTS.md` spec registry.
-4. Implement the shared dark design tokens and desktop shell in the existing PyQt6 package, preserving all current runtime behavior.
-5. Implement the loopback-only browser companion and narrow bridge.
-6. Add tests for loopback binding, origin/host rejection, token validation, query busy/cancel behavior, shared conversation behavior, redaction, and desktop/browser lifecycle.
-7. Run the repository's relevant tests, lint/type checks, and desktop smoke test. Capture desktop and browser screenshots at wide and narrow viewports.
-8. Do not merge or deploy the public product website as part of this UI change.
+1. Refine the affected implementation specs: `desktop_app.spec.md`, `chat_window.spec.md`, and a new `src/web_app/web_app.spec.md`; keep the `AGENTS.md` spec registry accurate.
+2. Implement the shared dark design tokens and desktop workspace shell in the existing PyQt6 package, preserving current runtime behaviour.
+3. Connect the desktop chat view to the existing daemon callbacks and IPC; remove any simulated or placeholder conversation behaviour.
+4. Implement the loopback-only browser companion and narrow bridge only after the desktop adapter is working and tested.
+5. Add focused tests for navigation, chat busy/cancel behaviour, shared conversation behaviour, redaction, browser loopback binding, origin/host rejection, token validation, and desktop/browser lifecycle.
+6. Run the repository's relevant tests, lint/type checks, and desktop smoke test. Capture desktop and browser screenshots at wide and narrow viewports.
+7. Do not merge or deploy the public product website as part of this UI change.
 
 ## 10. Acceptance criteria
 
