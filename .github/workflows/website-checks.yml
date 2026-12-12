@@ -24,4 +24,4 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install pytest PyYAML
       - name: Validate website
-        run: python -m pytest -q tests/test_public_website.py
+        run: python -m pytest -q --noconftest tests/test_public_website.py

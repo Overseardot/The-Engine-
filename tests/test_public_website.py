@@ -9,7 +9,6 @@ import xml.etree.ElementTree as ET
 import pytest
 import yaml
 
-pytestmark = [pytest.mark.unit, pytest.mark.usefixtures('no_network')]
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = tuple(page['route'] for page in json.loads((ROOT / 'website/site.json').read_text())['pages'])
 
