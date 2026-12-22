@@ -497,7 +497,7 @@ if [ -f "$LOG_FILE" ] && [ "$(wc -c < "$LOG_FILE" 2>/dev/null || echo 0)" -gt {l
     : > "$LOG_FILE"
 fi
 exec >> "$LOG_FILE" 2>&1
-echo "=== Jarvis update $(date) ==="
+echo "=== THE ENGINE update $(date) ==="
 echo "Waiting for process {current_pid} to exit..."
 while kill -0 {current_pid} 2>/dev/null; do
     sleep 1
@@ -576,7 +576,7 @@ def install_update_windows(download_path: Path) -> bool:
         # step is still skipped under /SILENT (skipifsilent), so we relaunch
         # the upgraded exe ourselves.
         batch_content = f'''@echo off
-echo Updating Jarvis...
+echo Updating THE ENGINE...
 echo Waiting for process {current_pid} to exit...
 :wait_loop
 tasklist /fi "pid eq {current_pid}" 2>nul | find "{current_pid}" >nul
@@ -586,7 +586,7 @@ if not errorlevel 1 (
 )
 echo Process exited, running installer...
 "{escaped_new_exe}" /SILENT /SUPPRESSMSGBOXES /NORESTART
-echo Launching updated Jarvis...
+echo Launching updated THE ENGINE...
 start "" "{escaped_installed_exe}"
 rmdir /s /q "{escaped_temp}"
 '''
@@ -644,7 +644,7 @@ def install_update_linux(download_path: Path) -> bool:
         # Keeping the previous directory as .backup gives the user a one-step
         # rollback if the new version fails to launch.
         script_content = f'''#!/bin/bash
-echo "Updating Jarvis..."
+echo "Updating THE ENGINE..."
 echo "Waiting for process {current_pid} to exit..."
 while kill -0 {current_pid} 2>/dev/null; do
     sleep 1

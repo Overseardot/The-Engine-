@@ -691,13 +691,13 @@ class TestLogViewerReportIssue:
 
         # Simulate realistic crash log: init section + separator + faulthandler dump
         init_block = (
-            "=== Jarvis Desktop App Crash Log ===\n"
+            "=== THE ENGINE Desktop App Crash Log ===\n"
             "Timestamp: 2026-04-13\n"
             "Platform: win32\n"
             "==================================================\n"
-            "\nStarting Jarvis Desktop App...\n"
+            "\nStarting THE ENGINE Desktop App...\n"
             "Creating QApplication...\n"
-            "🚀 Jarvis daemon started\n"
+            "🚀 THE ENGINE daemon started\n"
             f"{_LOG_SEPARATOR}\n"
         )
         # Faulthandler dump: Fatal error + current thread + many other threads + extension modules
@@ -727,7 +727,7 @@ class TestLogViewerReportIssue:
         assert "Fatal Python error: Segmentation fault" in result
         assert "critical_function" in result
         # Init section should be preserved
-        assert "Jarvis Desktop App Crash Log" in result
+        assert "THE ENGINE Desktop App Crash Log" in result
         # Extension modules should be summarised, not fully listed
         assert "mod_119.sub_119" not in result
 
@@ -872,7 +872,7 @@ class TestDiaryIPCProtocol:
 
         # Common log patterns that should NOT be intercepted
         normal_logs = [
-            "Starting Jarvis daemon...",
+            "Starting THE ENGINE daemon...",
             "✓ Daemon started",
             "📝 Updating diary...",
             "🔄 Daemon shutting down...",
@@ -1337,6 +1337,7 @@ class TestDaemonSmokeTest:
         daemon, database, listener, dictation = runtime
         daemon.main(smoke_test=True)
         output = capsys.readouterr().out
+        assert "📦 THE ENGINE" in output
         assert "SMOKE_TEST_INIT_OK" in output
         assert "Task service ready" not in output
         assert daemon.VoiceListener.call_args.kwargs.get("on_low_confidence") is None

@@ -284,7 +284,7 @@ def test_failed_frame_processing_stops_listener_and_reports_recovery(synthetic_l
     obj._on_audio(np.ones((obj._frame_samples, 1), dtype=np.float32), obj._frame_samples, None, None)
     obj._run_audio_worker(obj.cfg.vad_frame_ms)
     assert obj._should_stop
-    assert 'Restart Jarvis to resume listening' in capsys.readouterr().out
+    assert 'Restart THE ENGINE to resume listening' in capsys.readouterr().out
 
 
 def test_pause_after_dequeue_rejects_audio_captured_before_pause(synthetic_listener):

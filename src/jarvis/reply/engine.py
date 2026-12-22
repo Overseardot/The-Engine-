@@ -1708,8 +1708,7 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
     # steps are preserved unchanged.
     action_plan = strip_memory_directives(action_plan)
 
-    _assistant_name = str(getattr(cfg, "wake_word", "jarvis") or "jarvis").strip().capitalize()
-    _persona_prompt = build_system_prompt(_assistant_name)
+    _persona_prompt = build_system_prompt()
     _plan_in_recovery = False
     _plan_recovery_record = ""
     _recovery_guidance = (_PLAN_RECOVERY_HINT
@@ -2905,7 +2904,7 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
         # Print error message
         try:
             if not quiet:
-                print(f"\n⚠️ Jarvis\n  {_indent_text(reply)}\n", flush=True)
+                print(f"\n⚠️ THE ENGINE\n  {_indent_text(reply)}\n", flush=True)
         except Exception as e:
             debug_log(f"error reply formatting failed: {e}", "planning")
 
@@ -2932,9 +2931,9 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
         # Quiet callers own delivery and activity logging of the reply.
         try:
             if not quiet and not getattr(cfg, "voice_debug", False):
-                print(f"\n🤖 Jarvis\n  {_indent_text(safe_reply)}\n", flush=True)
+                print(f"\n🤖 THE ENGINE\n  {_indent_text(safe_reply)}\n", flush=True)
             elif not quiet:
-                print(f"\n[jarvis]\n  {_indent_text(safe_reply)}\n", flush=True)
+                print(f"\n[THE ENGINE]\n  {_indent_text(safe_reply)}\n", flush=True)
         except Exception as e:
             debug_log(f"reply formatting failed: {e}", "planning")
 

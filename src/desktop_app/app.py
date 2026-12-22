@@ -552,7 +552,7 @@ def setup_crash_logging():
             import faulthandler
             faulthandler.enable(file=log_handle)
 
-            print(f"=== Jarvis Desktop App Crash Log ===", flush=True)
+            print("=== THE ENGINE Desktop App Crash Log ===", flush=True)
             print(f"Timestamp: {__import__('datetime').datetime.now()}", flush=True)
             print(f"Platform: {sys.platform}", flush=True)
             print(f"Python: {sys.version}", flush=True)
@@ -2062,7 +2062,7 @@ class JarvisSystemTray:
             "Reinstall GPU libraries",
             (
                 "This will download cuBLAS and cuDNN (~1.1 GB) and install them "
-                "into the Jarvis program folder. You'll see a UAC prompt. "
+                "into THE ENGINE's program folder. You'll see a UAC prompt. "
                 "Continue?"
             ),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -2088,7 +2088,7 @@ class JarvisSystemTray:
             "Reinstall GPU libraries",
             (
                 "The CUDA installer is running. Once it finishes, restart "
-                f"Jarvis to use GPU acceleration. See {action_spec.target_dir / 'install.log'} "
+                f"THE ENGINE to use GPU acceleration. See {action_spec.target_dir / 'install.log'} "
                 "for details."
             ),
         )

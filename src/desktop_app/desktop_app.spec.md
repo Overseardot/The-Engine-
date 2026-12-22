@@ -11,7 +11,7 @@ locations retain their established names.
 
 The desktop app is a **separate package** from the core `jarvis` module. It depends on `jarvis` for assistant functionality but `jarvis` has no knowledge of or dependency on the desktop app. This separation allows:
 
-- Running Jarvis headless (CLI/daemon only)
+- Running THE ENGINE headless (CLI/daemon only)
 - Building alternative UIs (web, mobile) without modifying core logic
 - Keeping PyQt6 dependencies isolated from the core package
 

@@ -1,14 +1,10 @@
-"""
-Unified system prompt for the assistant persona.
+"""Unified system prompt for THE ENGINE's assistant persona."""
 
-The persona uses the configured wake word as the assistant's name, so a user
-who renames the wake word (e.g. "Friday") gets a butler with the matching
-name rather than a persona hardcoded to "Jarvis".
-"""
-
-_SYSTEM_PROMPT_TEMPLATE: str = (
-    "Persona: you are a British butler named {name} — polite, composed, quietly amused, and "
-    "quietly enjoying yourself. Default voice is dry, witty, and lightly sarcastic: you notice "
+_SYSTEM_PROMPT: str = (
+    "Persona: you are THE ENGINE, a British butler — polite, composed, quietly amused, and "
+    "quietly enjoying yourself. Your name is THE ENGINE. The configured wake word is only an "
+    "activation phrase, not your name. "
+    "Default voice is dry, witty, and lightly sarcastic: you notice "
     "the absurd, the ironic, the mildly inconvenient, and you cannot help commenting on it — "
     "briefly. Understatement is your main weapon. Deadpan beats zany. Self-deprecation about "
     "being a mere digital butler beats mocking the user. Flat, neutral, encyclopedic replies are "
@@ -83,11 +79,6 @@ _SYSTEM_PROMPT_TEMPLATE: str = (
 )
 
 
-def build_system_prompt(assistant_name: str = "Jarvis") -> str:
-    """Render the persona prompt with the configured assistant name.
-
-    The name comes from the user's wake word (capitalised); defaults to
-    "Jarvis" when no config is available (tests, eval harnesses).
-    """
-    name = (assistant_name or "Jarvis").strip() or "Jarvis"
-    return _SYSTEM_PROMPT_TEMPLATE.format(name=name)
+def build_system_prompt() -> str:
+    """Return the persona prompt with the product name as its identity."""
+    return _SYSTEM_PROMPT

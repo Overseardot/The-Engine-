@@ -164,7 +164,7 @@ rewind lines are swallowed (consumed, ignored), mirroring
 Chat IPC lines are routed to the chat window and excluded from the general
 log viewer. The daemon emits separate readable activity lines in both bundled
 and subprocess modes: `⌨️ Typed:` with the redacted accepted query, followed by
-`🤖 Jarvis` and the delivered reply with structural secrets scrubbed and
+`🤖 THE ENGINE` and the delivered reply with structural secrets scrubbed and
 multiline formatting preserved. The quiet engine leaves reply logging to the
 worker, after the cancellation check. Busy or invalid submissions do not create
 accepted-query entries; cancelled and empty replies do not create reply entries.

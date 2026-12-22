@@ -243,7 +243,7 @@ class TunePlayer:
         i = 0
         while not self._stop_event.is_set():
             try:
-                print(f"\r[jarvis] {patterns[i % len(patterns)]} processing...",
+                print(f"\r[THE ENGINE] {patterns[i % len(patterns)]} processing...",
                       end="", flush=True)
                 time.sleep(0.2)
                 i += 1
