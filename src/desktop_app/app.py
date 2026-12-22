@@ -1,7 +1,7 @@
 """
-Jarvis Desktop App - System Tray Application
+THE ENGINE Desktop App - System Tray Application
 
-A cross-platform system tray app for controlling the Jarvis voice assistant.
+A cross-platform system tray app for controlling THE ENGINE.
 Supports Windows, Ubuntu (Linux), and macOS.
 """
 
@@ -174,7 +174,7 @@ def _collect_runtime_status_snapshot(
 
     ownership = ollama_runtime_ownership or OllamaRuntimeOwnership()
     if ownership.started_by_jarvis and not ownership.stopped:
-        ollama_owner = "Jarvis"
+        ollama_owner = "THE ENGINE"
     elif ollama_running:
         ollama_owner = "External"
     else:
@@ -265,7 +265,7 @@ def _format_runtime_status(snapshot: RuntimeStatusSnapshot) -> str:
 
 
 class RuntimeStatusDialog(QDialog):
-    """Themed diagnostic summary of Jarvis' active runtime.
+    """Themed diagnostic summary of THE ENGINE's active runtime.
 
     Renders the collected snapshot as a structured dialog: emoji section
     headers, aligned key/value rows (secondary-colour keys, monospace
@@ -295,7 +295,7 @@ class RuntimeStatusDialog(QDialog):
                     layout.addSpacing(8)
                 header = QLabel(section)
                 header.setStyleSheet(
-                    "color: #fbbf24; font-weight: bold; font-size: 13px;"
+                    "color: #ef4444; font-weight: bold; font-size: 13px;"
                 )
                 layout.addWidget(header)
                 current_section = section
@@ -763,7 +763,7 @@ def show_crash_report_dialog(crash_content: str) -> None:
             def __init__(self, crash_info: str):
                 super().__init__()
                 self.crash_info = crash_info
-                self.setWindowTitle("🐛 Jarvis Crash Report")
+                self.setWindowTitle("🐛 THE ENGINE Crash Report")
                 self.setMinimumSize(600, 450)
                 self.setStyleSheet(JARVIS_THEME_STYLESHEET)
                 self._setup_ui()
@@ -773,7 +773,7 @@ def show_crash_report_dialog(crash_content: str) -> None:
                 layout.setSpacing(16)
 
                 # Header
-                header = QLabel("😵 Jarvis crashed in the previous session")
+                header = QLabel("😵 THE ENGINE crashed in the previous session")
                 header.setStyleSheet("font-size: 18px; font-weight: bold; color: #f87171;")
                 layout.addWidget(header)
 
@@ -800,7 +800,7 @@ def show_crash_report_dialog(crash_content: str) -> None:
                         color: #a1a1aa;
                         font-family: monospace;
                         font-size: 11px;
-                        border: 1px solid #27272a;
+                        border: 1px solid #3f3f46;
                         border-radius: 4px;
                     }
                 """)
@@ -821,7 +821,7 @@ def show_crash_report_dialog(crash_content: str) -> None:
                 dismiss_btn = QPushButton("Dismiss")
                 dismiss_btn.setStyleSheet("""
                     QPushButton {
-                        background-color: #27272a;
+                        background-color: #3f3f46;
                         color: #a1a1aa;
                         border: none;
                         padding: 8px 16px;
@@ -837,7 +837,7 @@ def show_crash_report_dialog(crash_content: str) -> None:
                 report_btn = QPushButton("📝 Report on GitHub")
                 report_btn.setStyleSheet("""
                     QPushButton {
-                        background-color: #2563eb;
+                        background-color: #71717a;
                         color: white;
                         border: none;
                         padding: 8px 16px;
@@ -845,7 +845,7 @@ def show_crash_report_dialog(crash_content: str) -> None:
                         font-weight: bold;
                     }
                     QPushButton:hover {
-                        background-color: #3b82f6;
+                        background-color: #a1a1aa;
                     }
                 """)
                 report_btn.clicked.connect(self._open_github_issue)
@@ -941,7 +941,7 @@ class UnsupportedModelDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
         layout.setContentsMargins(24, 24, 24, 24)
-        header = QLabel("Your models are outside Jarvis's recommended list")
+        header = QLabel("Your models are outside THE ENGINE's recommended list")
         header.setWordWrap(True)
         layout.addWidget(header)
         lines = [
@@ -1066,8 +1066,8 @@ def show_instance_conflict_dialog() -> bool:
     from PyQt6.QtGui import QIcon
 
     msg = QMessageBox()
-    msg.setWindowTitle("Jarvis Already Running")
-    msg.setText("Another instance of Jarvis is already running.")
+    msg.setWindowTitle("THE ENGINE Already Running")
+    msg.setText("Another instance of THE ENGINE is already running.")
     msg.setInformativeText("Would you like to close the existing instance and start a new one?")
     msg.setIcon(QMessageBox.Icon.Question)
 
@@ -1169,11 +1169,11 @@ class LogSignals(QObject):
 
 
 class LogViewerWindow(QMainWindow):
-    """Window for viewing Jarvis logs in real-time."""
+    """Window for viewing THE ENGINE logs in real time."""
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("📝 Jarvis Logs")
+        self.setWindowTitle("📝 THE ENGINE Logs")
         self.setGeometry(100, 100, 900, 650)
 
         # Apply theme
@@ -1198,9 +1198,9 @@ class LogViewerWindow(QMainWindow):
         title_layout.setContentsMargins(0, 0, 0, 0)
         title_layout.setSpacing(4)
 
-        title = QLabel("📝 Jarvis Logs")
+        title = QLabel("📝 THE ENGINE Logs")
         title.setObjectName("title")
-        title.setStyleSheet("font-size: 20px; font-weight: 600; color: #fbbf24;")
+        title.setStyleSheet("font-size: 20px; font-weight: 600; color: #ef4444;")
         title_layout.addWidget(title)
 
         subtitle = QLabel("Activity timeline · downloads stay visible above the log")
@@ -1215,7 +1215,7 @@ class LogViewerWindow(QMainWindow):
         clear_btn.setToolTip("Clear all logs")
         clear_btn.setStyleSheet("""
             QPushButton {
-                background-color: #27272a;
+                background-color: #3f3f46;
                 color: #fafafa;
                 border: 1px solid #3f3f46;
                 border-radius: 6px;
@@ -1224,7 +1224,7 @@ class LogViewerWindow(QMainWindow):
             }
             QPushButton:hover {
                 background-color: #3f3f46;
-                border-color: #f59e0b;
+                border-color: #dc2626;
             }
         """)
         clear_btn.clicked.connect(self.clear_logs)
@@ -1235,7 +1235,7 @@ class LogViewerWindow(QMainWindow):
         report_btn.setToolTip("Report a bug or unexpected behavior on GitHub")
         report_btn.setStyleSheet("""
             QPushButton {
-                background-color: #27272a;
+                background-color: #3f3f46;
                 color: #fafafa;
                 border: 1px solid #3f3f46;
                 border-radius: 6px;
@@ -1244,7 +1244,7 @@ class LogViewerWindow(QMainWindow):
             }
             QPushButton:hover {
                 background-color: #3f3f46;
-                border-color: #f59e0b;
+                border-color: #dc2626;
             }
         """)
         report_btn.clicked.connect(self._report_issue)
@@ -1432,7 +1432,7 @@ class MemoryViewerWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("🧠 Jarvis Memory")
+        self.setWindowTitle("🧠 THE ENGINE Memory")
         self.setGeometry(150, 150, 1200, 900)
 
         # Apply theme
@@ -1663,7 +1663,7 @@ class MemoryViewerWindow(QMainWindow):
                        height: 100vh; margin: 0; }}
                 .error {{ text-align: center; padding: 40px; }}
                 .icon {{ font-size: 64px; margin-bottom: 20px; }}
-                h1 {{ color: #fbbf24; margin-bottom: 16px; }}
+                h1 {{ color: #ef4444; margin-bottom: 16px; }}
                 p {{ color: #71717a; max-width: 400px; line-height: 1.6; }}
             </style></head>
             <body><div class="error">
@@ -1676,7 +1676,7 @@ class MemoryViewerWindow(QMainWindow):
             self.web_view.setHtml(error_html)
         else:
             from PyQt6.QtWidgets import QMessageBox
-            QMessageBox.warning(None, "🧠 Jarvis Memory", message)
+            QMessageBox.warning(None, "🧠 THE ENGINE Memory", message)
 
     def showEvent(self, event) -> None:
         """Called when window is shown."""
@@ -1750,7 +1750,7 @@ class DaemonThread(KeepAliveWorker):
             try:
                 # Import and run the daemon
                 from jarvis.daemon import main as daemon_main
-                self.log_signals.new_log.emit("🚀 Jarvis daemon started\n")
+                self.log_signals.new_log.emit("🚀 THE ENGINE daemon started\n")
                 self.log_signals.new_log.emit("📋 Initializing daemon components...\n")
 
                 # Run daemon - this should run the main loop
@@ -1796,6 +1796,8 @@ class JarvisSystemTray:
         self.app = QApplication.instance()
         if self.app is None:
             self.app = QApplication(sys.argv)
+        self.app.setApplicationName("THE ENGINE")
+        self.app.setApplicationDisplayName("THE ENGINE")
         self.app.setQuitOnLastWindowClosed(False)
 
         # Initialize state
@@ -2131,7 +2133,7 @@ class JarvisSystemTray:
         if result == QDialog.DialogCode.Accepted and self.is_listening:
             reply = QMessageBox.question(
                 None, "🔄 Restart?",
-                "Settings saved. Restart Jarvis now to apply changes?",
+                "Settings saved. Restart THE ENGINE now to apply changes?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.Yes,
             )
@@ -2298,7 +2300,7 @@ class JarvisSystemTray:
             from jarvis.daemon import submit_task
             return submit_task(prompt)
         if self.daemon_process is None or self.daemon_process.stdin is None:
-            raise RuntimeError("Start Jarvis before submitting a task")
+            raise RuntimeError("Start THE ENGINE before submitting a task")
         import json
         self.daemon_process.stdin.write(
             f"TASK:{json.dumps({'action': 'submit', 'prompt': prompt, 'request_id': request_id}, ensure_ascii=False)}\n"
@@ -2314,7 +2316,7 @@ class JarvisSystemTray:
             from jarvis.daemon import cancel_task
             return cancel_task(task_id)
         if self.daemon_process is None or self.daemon_process.stdin is None:
-            raise RuntimeError("Start Jarvis before cancelling a task")
+            raise RuntimeError("Start THE ENGINE before cancelling a task")
         import json
         self.daemon_process.stdin.write(
             f"TASK:{json.dumps({'action': 'cancel', 'id': task_id})}\n"
@@ -2469,7 +2471,7 @@ class JarvisSystemTray:
             painter = QPainter(pixmap)
 
             # Draw a circle
-            color = QColor("#4CAF50" if self.is_listening else "#9E9E9E")
+            color = QColor("#dc2626" if self.is_listening else "#a1a1aa")
             painter.setBrush(color)
             painter.setPen(color)
             painter.drawEllipse(4, 4, 56, 56)
@@ -2478,7 +2480,7 @@ class JarvisSystemTray:
             painter.setPen(Qt.GlobalColor.white)
             font = QFont("Arial", 32, QFont.Weight.Bold)
             painter.setFont(font)
-            painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "J")
+            painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "E")
 
             painter.end()
             icon = QIcon(pixmap)
@@ -2516,7 +2518,7 @@ class JarvisSystemTray:
             self._voice_pause_owner = owner if active else None
             self.voice_pause_action.setText("⏸️ Pause Voice Listening")
             if active:
-                self.status_action.setText("🟢 Status: Listening")
+                self.status_action.setText("🔴 Status: Listening")
             elif not self.is_listening:
                 self.status_action.setText("⚪ Status: Stopped")
         self.voice_pause_action.setEnabled(active and self._voice_pause_request_id is None)
@@ -2548,7 +2550,7 @@ class JarvisSystemTray:
                 self.daemon_process.stdin.flush()
         except Exception as exc:
             debug_log(f"voice pause control failed ({type(exc).__name__})", "desktop")
-            self._voice_pause_unknown("Voice listening could not confirm the change. Try again or restart Jarvis.")
+            self._voice_pause_unknown("Voice listening could not confirm the change. Try again or restart THE ENGINE.")
 
     def _on_voice_pause_status(self, owner, line: str) -> None:
         import json
@@ -2572,7 +2574,7 @@ class JarvisSystemTray:
                 or not isinstance(status.get('available'), bool)):
             return
         if not status['available']:
-            self._voice_pause_unknown("Voice listening is unavailable. Try again after startup or restart Jarvis.")
+            self._voice_pause_unknown("Voice listening is unavailable. Try again after startup or restart THE ENGINE.")
             return
         if not isinstance(status.get('paused'), bool):
             return
@@ -2581,8 +2583,8 @@ class JarvisSystemTray:
         self._voice_pause_state = status['paused']
         self.voice_pause_action.setText("▶️ Resume Voice Listening" if status['paused'] else "⏸️ Pause Voice Listening")
         self.voice_pause_action.setEnabled(True)
-        self.status_action.setText("🟠 Status: Voice paused (chat available)" if status['paused'] else "🟢 Status: Listening")
-        self.tray_icon.setToolTip("Jarvis: voice paused" if status['paused'] else "Jarvis: listening")
+        self.status_action.setText("⚪ Status: Voice paused (chat available)" if status['paused'] else "🔴 Status: Listening")
+        self.tray_icon.setToolTip("THE ENGINE: voice paused" if status['paused'] else "THE ENGINE: listening")
         self.log_signals.new_log.emit("⏸️ Voice listening paused. Text chat and dictation remain available.\n"
                                       if status['paused'] else "🎤 Voice listening resumed.\n")
         debug_log(f"voice pause confirmed: {status['paused']}", "desktop")
@@ -2594,12 +2596,12 @@ class JarvisSystemTray:
         self.voice_pause_action.setText("⏸️ Pause Voice Listening")
         self.voice_pause_action.setEnabled(self.is_listening and not self._daemon_stop_expected)
         self.status_action.setText("⚠️ Status: Voice state unknown")
-        self.tray_icon.setToolTip("Jarvis: voice state unknown")
+        self.tray_icon.setToolTip("THE ENGINE: voice state unknown")
         self.log_signals.new_log.emit(f"⚠️ {message}\n")
 
     def _voice_pause_timed_out(self) -> None:
         if self._voice_pause_request_id is not None:
-            self._voice_pause_unknown("Voice listening did not confirm the change. Try again or restart Jarvis.")
+            self._voice_pause_unknown("Voice listening did not confirm the change. Try again or restart THE ENGINE.")
 
     def toggle_listening(self) -> None:
         """Toggle the Jarvis daemon on/off."""
@@ -2627,7 +2629,7 @@ class JarvisSystemTray:
                     "⚠️ The previous daemon is still shutting down. Wait for it to finish before starting again.\n"
                 )
             else:
-                self.log_signals.new_log.emit("ℹ️ Jarvis is already running.\n")
+                self.log_signals.new_log.emit("ℹ️ THE ENGINE is already running.\n")
             debug_log("start_daemon ignored: a daemon is still alive", "desktop")
             return
         self._daemon_stuck = False
@@ -2763,16 +2765,16 @@ class JarvisSystemTray:
                 )
                 log_thread.start()
                 self.log_reader_threads.append(log_thread)
-                self.log_signals.new_log.emit("🚀 Jarvis daemon started\n")
+                self.log_signals.new_log.emit("🚀 THE ENGINE daemon started\n")
 
             self.is_listening = True
             self.toggle_action.setText("⏻ Turn Off")
-            self.status_action.setText("🟢 Status: Listening")
+            self.status_action.setText("🔴 Status: Listening")
             self.update_icon()
             self._set_chat_daemon_status("running")
 
             self.tray_icon.showMessage(
-                "Jarvis Started",
+                "THE ENGINE Started",
                 "Voice assistant is now listening",
                 QSystemTrayIcon.MessageIcon.Information,
                 2000
@@ -2786,7 +2788,7 @@ class JarvisSystemTray:
             self._set_chat_daemon_status("crashed")
             self.log_signals.new_log.emit(f"❌ Failed to start: {str(e)}\n{traceback.format_exc()}\n")
             self.tray_icon.showMessage(
-                "Error Starting Jarvis",
+                "Error Starting THE ENGINE",
                 f"Failed to start: {str(e)}",
                 QSystemTrayIcon.MessageIcon.Critical,
                 3000
@@ -2891,7 +2893,7 @@ class JarvisSystemTray:
             if self.is_bundled and worker:
                 # When running in a QThread, use the stop flag for graceful shutdown
                 # This ensures the daemon's finally block runs (for diary update)
-                self.log_signals.new_log.emit("⏸️ Stopping Jarvis daemon...\n")
+                self.log_signals.new_log.emit("⏸️ Stopping THE ENGINE...\n")
 
                 # Show diary update dialog for bundled app
                 if show_diary_dialog:
@@ -3106,13 +3108,13 @@ class JarvisSystemTray:
             self._set_face_asleep()
 
             self.tray_icon.showMessage(
-                "Jarvis Stopped",
+                "THE ENGINE Stopped",
                 "Voice assistant is no longer listening",
                 QSystemTrayIcon.MessageIcon.Information,
                 2000
             )
 
-            self.log_signals.new_log.emit("⏸️ Jarvis daemon stopped\n")
+            self.log_signals.new_log.emit("⏸️ THE ENGINE stopped\n")
             debug_log("daemon stopped from desktop app", "desktop")
 
         except Exception as e:
@@ -3134,7 +3136,7 @@ class JarvisSystemTray:
                 self._on_daemon_finished(worker)
                 if unexpected:
                     self.tray_icon.showMessage(
-                        "Jarvis Stopped",
+                        "THE ENGINE Stopped",
                         "Voice assistant process ended unexpectedly",
                         QSystemTrayIcon.MessageIcon.Warning,
                         3000
@@ -3157,7 +3159,7 @@ class JarvisSystemTray:
                     self._set_face_asleep()
 
                     self.tray_icon.showMessage(
-                        "Jarvis Stopped",
+                        "THE ENGINE Stopped",
                         "Voice assistant process ended unexpectedly",
                         QSystemTrayIcon.MessageIcon.Warning,
                         3000
@@ -3226,9 +3228,9 @@ def _build_unreachable_message(cfg) -> str:
     without Qt dependencies so tests can verify it directly."""
     base = (getattr(cfg, "llm_base_url", "") or "").strip() or "your configured server"
     return (
-        f"⚠️ Jarvis couldn't reach a ready LLM server at {base}.\n\n"
+        f"⚠️ THE ENGINE couldn't reach a ready LLM server at {base}.\n\n"
         "Make sure your local server (for example LM Studio, Ollama, llama.cpp, "
-        "vLLM) is running with a model loaded, and Jarvis will connect "
+        "vLLM) is running with a model loaded, and THE ENGINE will connect "
         "automatically.\n\n"
         "You can open the Setup Wizard to change your server, or close and "
         "adjust Settings later via the tray menu \u2192 LLM Provider."
@@ -3240,7 +3242,7 @@ def _show_openai_unreachable_dialog(cfg, splash: QWidget) -> None:
     from PyQt6.QtWidgets import QMessageBox
 
     dialog = QMessageBox()
-    dialog.setWindowTitle("Jarvis")
+    dialog.setWindowTitle("THE ENGINE")
     dialog.setText(_build_unreachable_message(cfg))
     dialog.setIcon(QMessageBox.Icon.Warning)
     open_wizard_btn = dialog.addButton("🔧 Open Setup Wizard", QMessageBox.ButtonRole.ActionRole)
@@ -3396,7 +3398,7 @@ def main() -> int:
     # Single-instance check
     # This prevents multiple tray icons and log windows from spawning
     if not acquire_single_instance_lock():
-        print("⚠️ Another instance of Jarvis Desktop is already running.", flush=True)
+        print("⚠️ Another instance of THE ENGINE is already running.", flush=True)
 
         # Create a minimal QApplication for the dialog
         from PyQt6.QtWidgets import QApplication
@@ -3445,7 +3447,7 @@ def main() -> int:
     # Register clean exit handler
     atexit.register(mark_session_clean_exit)
 
-    print("Starting Jarvis Desktop App...", flush=True)
+    print("Starting THE ENGINE...", flush=True)
     print(f"Python executable: {sys.executable}", flush=True)
     print(f"Working directory: {os.getcwd()}", flush=True)
     print(f"__file__: {__file__}", flush=True)
@@ -3811,16 +3813,16 @@ def main() -> int:
                 splash.set_status("Model check complete!")
                 app.processEvents()
 
-        splash.set_status("Loading Jarvis...")
-        print("Initializing JarvisSystemTray...", flush=True)
+        splash.set_status("Loading THE ENGINE...")
+        print("Initializing THE ENGINE desktop...", flush=True)
         tray_instance = JarvisSystemTray(
             ollama_runtime_ownership=ollama_runtime_ownership,
         )
-        print("JarvisSystemTray initialized successfully", flush=True)
+        print("THE ENGINE desktop is ready", flush=True)
 
         # Always auto-start listening
         splash.set_status("Starting voice assistant...")
-        print("🚀 Auto-starting Jarvis listener...", flush=True)
+        print("🚀 Auto-starting THE ENGINE listener...", flush=True)
         tray_instance.start_daemon()
 
         # Close splash screen
@@ -3836,7 +3838,7 @@ def main() -> int:
             # Show notification with log file location
             from PyQt6.QtWidgets import QSystemTrayIcon
             tray_instance.tray_icon.showMessage(
-                "Jarvis Started",
+                "THE ENGINE Started",
                 f"Crash logs available at:\n{crash_log_file}",
                 QSystemTrayIcon.MessageIcon.Information,
                 3000
@@ -3857,8 +3859,8 @@ def main() -> int:
 
             msg = QMessageBox()
             msg.setIcon(QMessageBox.Icon.Critical)
-            msg.setWindowTitle("Jarvis Desktop App Error")
-            msg.setText("Failed to start Jarvis Desktop App")
+            msg.setWindowTitle("THE ENGINE Error")
+            msg.setText("Failed to start THE ENGINE")
             msg.setDetailedText(str(e) + "\n\n" + traceback.format_exc())
             if crash_log_file:
                 msg.setInformativeText(f"Check log file at:\n{crash_log_file}")

@@ -111,12 +111,11 @@ class TestChatWindowStructure:
         win = ChatWindow()
         assert not win.stop_button.isVisible()
 
-    def test_window_title_mentions_jarvis(self, qapp):
+    def test_window_title_uses_engine_brand(self, qapp):
         from desktop_app.chat_window import ChatWindow
 
         win = ChatWindow()
-        title = win.windowTitle()
-        assert "Jarvis" in title
+        assert "THE ENGINE" in win.windowTitle()
 
 
 @pytest.mark.unit
@@ -819,7 +818,7 @@ class TestChatWindowSmsLook:
         win.show()
         qapp.processEvents()
         texts = [label.text() for label in win.findChildren(QLabel)]
-        assert "Jarvis" in texts
+        assert "THE ENGINE" in texts
         assert "Online" in texts
 
     def test_header_shows_typing_while_query_in_flight(self, qapp, monkeypatch):

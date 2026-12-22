@@ -338,7 +338,7 @@ class TestRuntimeStatusSnapshot:
         assert snapshot.ollama_needed is True
         assert snapshot.ollama_running is True
         assert snapshot.ollama_version == "0.9.1"
-        assert snapshot.ollama_owner == "Jarvis"
+        assert snapshot.ollama_owner == "THE ENGINE"
         assert snapshot.low_power_mode is False
         assert snapshot.mcp_count == 2
 
@@ -391,7 +391,7 @@ class TestRuntimeStatusSnapshot:
                 ollama_needed=True,
                 ollama_running=True,
                 ollama_version="0.9.1",
-                ollama_owner="Jarvis",
+                ollama_owner="THE ENGINE",
                 ollama_launch_method="serve",
                 low_power_mode=True,
                 llm_provider="ollama",
@@ -1534,7 +1534,7 @@ class TestRuntimeStatusDialog:
             ollama_needed=True,
             ollama_running=True,
             ollama_version="0.9.1",
-            ollama_owner="Jarvis",
+            ollama_owner="THE ENGINE",
             ollama_launch_method="serve",
             low_power_mode=True,
             llm_provider="ollama",
@@ -1556,7 +1556,7 @@ class TestRuntimeStatusDialog:
         assert by_key["PID"] == "12345"
         assert by_key["Low Power Mode"] == "On"
         assert by_key["Running"] == "Yes (0.9.1)"
-        assert by_key["Owner"] == "Jarvis"
+        assert by_key["Owner"] == "THE ENGINE"
         assert by_key["Chat"] == "gemma4:e2b"
         assert by_key["Embeddings"] == "ollama / nomic-embed-text"
         assert by_key["Configured servers"] == "2"

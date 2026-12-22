@@ -39,7 +39,7 @@ class IssueReportDialog(QDialog):
 
         form_scroll, form = self._scroll_page()
         heading = QLabel('Tell us what happened')
-        heading.setStyleSheet('font-size: 20px; font-weight: 600; color: #fbbf24;')
+        heading.setStyleSheet('font-size: 20px; font-weight: 600; color: #ef4444;')
         form.addWidget(heading)
         intro = QLabel('A few words are enough to get started. You can check the report before opening GitHub.')
         intro.setWordWrap(True)
@@ -47,7 +47,7 @@ class IssueReportDialog(QDialog):
         self.problem_input = self._add_field(form, 'What happened?',
             'What were you doing, and what went wrong?', 'problem')
         self.expected_input = self._add_field(form, 'What should have happened? (optional)',
-            'What did you want Jarvis to do?', 'expected')
+            'What did you want THE ENGINE to do?', 'expected')
         extra = QCheckBox('Add more detail (optional)')
         extra.setObjectName('add_details')
         form.addWidget(extra)
@@ -69,7 +69,7 @@ class IssueReportDialog(QDialog):
 
         review_scroll, review = self._scroll_page()
         heading = QLabel('Check your report')
-        heading.setStyleSheet('font-size: 20px; font-weight: 600; color: #fbbf24;')
+        heading.setStyleSheet('font-size: 20px; font-weight: 600; color: #ef4444;')
         review.addWidget(heading)
         self.preview = QTextBrowser()
         self.preview.setOpenExternalLinks(False)
@@ -81,7 +81,7 @@ class IssueReportDialog(QDialog):
         self.include_logs.setChecked(True)
         review.addWidget(self.include_logs)
         privacy = QLabel('These details include your computer settings and activity log, which can contain '
-                         'things you have said to Jarvis. You can check them below or leave them out.')
+                         'things you have said to THE ENGINE. You can check them below or leave them out.')
         privacy.setWordWrap(True)
         review.addWidget(privacy)
         self.details_button = QPushButton('View troubleshooting details')
@@ -175,7 +175,7 @@ class IssueReportDialog(QDialog):
         ) if field.toPlainText().strip()]
 
     def _diagnostics_text(self):
-        parts = [f'Jarvis version: {self._version}']
+        parts = [f'THE ENGINE version: {self._version}']
         parts.extend(f'{key}: {value}' for key, value in self._metadata.items())
         parts.extend(['', 'Activity log', self._logs or 'No activity log was available.'])
         return scrub_secrets('\n'.join(parts))

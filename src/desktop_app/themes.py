@@ -1,8 +1,8 @@
 """
-🎨 Jarvis UI Themes
+🎨 THE ENGINE UI Themes
 
-Shared stylesheets for Qt interfaces, matching the Memory Viewer's
-deep space theme with amber accents.
+Shared stylesheets for desktop interfaces, using THE ENGINE's black,
+charcoal, silver and red palette.
 """
 
 from __future__ import annotations
@@ -12,28 +12,28 @@ import tempfile
 
 # Color palette
 COLORS = {
-    "bg_primary": "#0a0b0f",
-    "bg_secondary": "#12141a",
-    "bg_tertiary": "#1a1d26",
-    "bg_card": "#161920",
-    "bg_hover": "#1e222c",
+    "bg_primary": "#09090b",
+    "bg_secondary": "#18181b",
+    "bg_tertiary": "#27272a",
+    "bg_card": "#18181b",
+    "bg_hover": "#3f3f46",
     
-    "accent_primary": "#f59e0b",
-    "accent_secondary": "#fbbf24",
-    "accent_glow": "rgba(245, 158, 11, 0.15)",
-    "accent_muted": "#92400e",
+    "accent_primary": "#dc2626",
+    "accent_secondary": "#ef4444",
+    "accent_glow": "rgba(220, 38, 38, 0.15)",
+    "accent_muted": "#7f1d1d",
     
     "text_primary": "#f4f4f5",
     "text_secondary": "#a1a1aa",
     "text_muted": "#71717a",
     
-    "border": "#27272a",
-    "border_glow": "rgba(245, 158, 11, 0.3)",
+    "border": "#3f3f46",
+    "border_glow": "rgba(220, 38, 38, 0.3)",
     
-    "success": "#22c55e",
-    "success_light": "#4ade80",
-    "warning": "#f59e0b",
-    "warning_light": "#fbbf24",
+    "success": "#a1a1aa",
+    "success_light": "#e4e4e7",
+    "warning": "#dc2626",
+    "warning_light": "#ef4444",
     "error": "#ef4444",
     "error_light": "#f87171",
 }
@@ -67,19 +67,19 @@ CHAT_THEME_STYLESHEET = f"""
 """
 
 
-# Comprehensive Qt stylesheet matching the Memory Viewer's design
+# Comprehensive Qt stylesheet for the desktop interface
 JARVIS_THEME_STYLESHEET = """
     QWidget#download_card {
-        background-color: #161920;
-        border: 1px solid #27272a;
+        background-color: #18181b;
+        border: 1px solid #3f3f46;
         border-radius: 12px;
     }
     QMainWindow, QDialog, QWizard, QWizardPage {
-        background-color: #0a0b0f;
+        background-color: #09090b;
     }
     
     QWidget {
-        background-color: #0a0b0f;
+        background-color: #09090b;
         color: #f4f4f5;
         font-family: '.AppleSystemUIFont', 'Segoe UI', sans-serif;
     }
@@ -103,34 +103,34 @@ JARVIS_THEME_STYLESHEET = """
     QLabel#section_title {
         font-size: 16px;
         font-weight: bold;
-        color: #fbbf24;
+        color: #ef4444;
     }
     
     QTextEdit, QPlainTextEdit {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 10px;
         padding: 12px;
-        selection-background-color: rgba(245, 158, 11, 0.3);
-        selection-color: #fbbf24;
+        selection-background-color: rgba(220, 38, 38, 0.3);
+        selection-color: #ef4444;
     }
     
     QTextEdit:focus, QPlainTextEdit:focus {
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
     
     QLineEdit {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 8px;
         padding: 8px 12px;
-        selection-background-color: rgba(245, 158, 11, 0.3);
+        selection-background-color: rgba(220, 38, 38, 0.3);
     }
     
     QLineEdit:focus {
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
     
     QLineEdit::placeholder {
@@ -138,50 +138,50 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QPushButton {
-        background-color: #1a1d26;
+        background-color: #3f3f46;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 8px;
         padding: 10px 20px;
         font-weight: 500;
     }
     
     QPushButton:hover {
-        background-color: #1e222c;
-        border-color: #f59e0b;
-        color: #fbbf24;
+        background-color: #3f3f46;
+        border-color: #dc2626;
+        color: #ef4444;
     }
     
     QPushButton:pressed {
-        background-color: rgba(245, 158, 11, 0.15);
+        background-color: rgba(220, 38, 38, 0.15);
     }
     
     QPushButton:disabled {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #71717a;
-        border-color: #1a1d26;
+        border-color: #3f3f46;
     }
     
     QPushButton#primary {
         background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-            stop:0 #f59e0b, stop:1 #d97706);
-        color: #0a0b0f;
+            stop:0 #dc2626, stop:1 #b91c1c);
+        color: #09090b;
         border: none;
         font-weight: 600;
     }
     
     QPushButton#primary:hover {
         background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-            stop:0 #fbbf24, stop:1 #f59e0b);
+            stop:0 #ef4444, stop:1 #dc2626);
     }
     
     QPushButton#primary:disabled {
-        background: #27272a;
+        background: #3f3f46;
         color: #71717a;
     }
     
     QPushButton#danger {
-        background-color: #1a1d26;
+        background-color: #3f3f46;
         border-color: #ef4444;
         color: #ef4444;
     }
@@ -193,16 +193,16 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QComboBox {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 8px;
         padding: 8px 12px;
         min-width: 120px;
     }
     
     QComboBox:hover {
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
     
     QComboBox::drop-down {
@@ -219,12 +219,12 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QComboBox QAbstractItemView {
-        background-color: #161920;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 8px;
-        selection-background-color: rgba(245, 158, 11, 0.15);
-        selection-color: #fbbf24;
+        selection-background-color: rgba(220, 38, 38, 0.15);
+        selection-color: #ef4444;
     }
     
     QCheckBox {
@@ -236,18 +236,18 @@ JARVIS_THEME_STYLESHEET = """
     QCheckBox::indicator {
         width: 18px;
         height: 18px;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 4px;
         background-color: transparent;
     }
     
     QCheckBox::indicator:hover {
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
     
     QCheckBox::indicator:checked {
-        background-color: #f59e0b;
-        border-color: #f59e0b;
+        background-color: #dc2626;
+        border-color: #dc2626;
     }
     
     QRadioButton {
@@ -259,23 +259,23 @@ JARVIS_THEME_STYLESHEET = """
     QRadioButton::indicator {
         width: 18px;
         height: 18px;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 9px;
-        background-color: #12141a;
+        background-color: #18181b;
     }
     
     QRadioButton::indicator:hover {
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
     
     QRadioButton::indicator:checked {
-        background-color: #f59e0b;
-        border-color: #f59e0b;
+        background-color: #dc2626;
+        border-color: #dc2626;
     }
     
     QProgressBar {
-        background-color: #12141a;
-        border: 1px solid #27272a;
+        background-color: #18181b;
+        border: 1px solid #3f3f46;
         border-radius: 6px;
         height: 8px;
         text-align: center;
@@ -283,7 +283,7 @@ JARVIS_THEME_STYLESHEET = """
     
     QProgressBar::chunk {
         background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-            stop:0 #f59e0b, stop:1 #fbbf24);
+            stop:0 #dc2626, stop:1 #ef4444);
         border-radius: 5px;
     }
     
@@ -293,20 +293,20 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QScrollBar:vertical {
-        background-color: #12141a;
+        background-color: #18181b;
         width: 10px;
         border-radius: 5px;
         margin: 0;
     }
     
     QScrollBar::handle:vertical {
-        background-color: #27272a;
+        background-color: #3f3f46;
         border-radius: 5px;
         min-height: 30px;
     }
     
     QScrollBar::handle:vertical:hover {
-        background-color: #f59e0b;
+        background-color: #dc2626;
     }
     
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
@@ -314,19 +314,19 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QScrollBar:horizontal {
-        background-color: #12141a;
+        background-color: #18181b;
         height: 10px;
         border-radius: 5px;
     }
     
     QScrollBar::handle:horizontal {
-        background-color: #27272a;
+        background-color: #3f3f46;
         border-radius: 5px;
         min-width: 30px;
     }
     
     QScrollBar::handle:horizontal:hover {
-        background-color: #f59e0b;
+        background-color: #dc2626;
     }
     
     QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
@@ -334,8 +334,8 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QGroupBox {
-        background-color: #161920;
-        border: 1px solid #27272a;
+        background-color: #18181b;
+        border: 1px solid #3f3f46;
         border-radius: 12px;
         margin-top: 12px;
         padding: 16px;
@@ -354,16 +354,16 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QTabWidget::pane {
-        background-color: #161920;
-        border: 1px solid #27272a;
+        background-color: #18181b;
+        border: 1px solid #3f3f46;
         border-radius: 12px;
         top: -1px;
     }
     
     QTabBar::tab {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #a1a1aa;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-bottom: none;
         border-top-left-radius: 8px;
         border-top-right-radius: 8px;
@@ -372,46 +372,46 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QTabBar::tab:selected {
-        background-color: #161920;
-        color: #fbbf24;
-        border-color: #27272a;
-        border-bottom-color: #161920;
+        background-color: #18181b;
+        color: #ef4444;
+        border-color: #3f3f46;
+        border-bottom-color: #18181b;
     }
     
     QTabBar::tab:hover:!selected {
-        background-color: #1a1d26;
+        background-color: #3f3f46;
         color: #f4f4f5;
     }
     
     QSpinBox, QDoubleSpinBox {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 8px;
         padding: 8px 12px;
     }
     
     QSpinBox:focus, QDoubleSpinBox:focus {
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
     
     QSpinBox::up-button, QDoubleSpinBox::up-button,
     QSpinBox::down-button, QDoubleSpinBox::down-button {
-        background-color: #1a1d26;
+        background-color: #3f3f46;
         border: none;
         width: 20px;
     }
 
     QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
     QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
-        background-color: #f59e0b;
+        background-color: #dc2626;
     }
 
     
     QListWidget {
-        background-color: #12141a;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 10px;
         padding: 8px;
     }
@@ -422,16 +422,16 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QListWidget::item:selected {
-        background-color: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
+        background-color: rgba(220, 38, 38, 0.15);
+        color: #ef4444;
     }
     
     QListWidget::item:hover:!selected {
-        background-color: #1e222c;
+        background-color: #3f3f46;
     }
     
     QMessageBox {
-        background-color: #0a0b0f;
+        background-color: #09090b;
     }
     
     QMessageBox QLabel {
@@ -439,18 +439,18 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QToolTip {
-        background-color: #161920;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 6px;
         padding: 6px 10px;
     }
     
     QMenu {
         menu-scrollable: 1;
-        background-color: #161920;
+        background-color: #18181b;
         color: #f4f4f5;
-        border: 1px solid #27272a;
+        border: 1px solid #3f3f46;
         border-radius: 8px;
         padding: 4px;
     }
@@ -461,8 +461,8 @@ JARVIS_THEME_STYLESHEET = """
     }
     
     QMenu::item:selected {
-        background-color: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
+        background-color: rgba(220, 38, 38, 0.15);
+        color: #ef4444;
     }
     
     QMenu::item:disabled {
@@ -471,7 +471,7 @@ JARVIS_THEME_STYLESHEET = """
 
     QMenu::separator {
         height: 1px;
-        background-color: #27272a;
+        background-color: #3f3f46;
         margin: 4px 8px;
     }
     
@@ -486,8 +486,8 @@ JARVIS_THEME_STYLESHEET = """
     
     /* Card-style container */
     QFrame#card {
-        background-color: #161920;
-        border: 1px solid #27272a;
+        background-color: #18181b;
+        border: 1px solid #3f3f46;
         border-radius: 12px;
         padding: 16px;
     }
@@ -538,13 +538,13 @@ WIZARD_STYLESHEET = f"""
 
 _CHECKMARK_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">'
-    '<path d="M4 9l3.5 3.5L14 5" stroke="#0a0b0f" stroke-width="2.5" '
+    '<path d="M4 9l3.5 3.5L14 5" stroke="#09090b" stroke-width="2.5" '
     'stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
 )
 
 _RADIO_DOT_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">'
-    '<circle cx="9" cy="9" r="4" fill="#0a0b0f"/></svg>'
+    '<circle cx="9" cy="9" r="4" fill="#09090b"/></svg>'
 )
 
 _ARROW_UP_SVG = (
@@ -606,7 +606,7 @@ def _ensure_icons() -> dict[str, str]:
 
 
 def apply_theme(widget) -> None:
-    """Apply the Jarvis theme to a Qt widget, including SVG-based indicator icons."""
+    """Apply THE ENGINE theme, including SVG-based indicator icons."""
     icons = _ensure_icons()
     icon_css = _ICON_STYLESHEET_TEMPLATE.format(**icons)
     widget.setStyleSheet(JARVIS_THEME_STYLESHEET + icon_css)

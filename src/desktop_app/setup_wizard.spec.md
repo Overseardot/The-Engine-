@@ -2,11 +2,11 @@
 
 [Configuration file selection](../jarvis/config.spec.md) is shared with the daemon. Desktop configuration reads, writes and directory navigation use the selected file.
 
-First-run wizard that sets up Whisper and a local model provider before Jarvis starts.
+First-run wizard that sets up Whisper and a local model provider before THE ENGINE starts.
 
 ## Overview
 
-The setup wizard is shown only when **user action is required** — it is not shown merely because the Ollama server isn't running (Jarvis can auto-start it), unless auto-start has already been attempted and failed. The triggers are:
+The setup wizard is shown only when **user action is required** — it is not shown merely because the Ollama server isn't running (THE ENGINE can auto-start it), unless auto-start has already been attempted and failed. The triggers are:
 
 1. Ollama CLI is not installed.
 2. Ollama server is running but required models are missing.
@@ -27,8 +27,9 @@ The wizard owns a transparent background pixmap. Showing setup does not depend
 on artwork from an optional system application, including macOS Keyboard Setup
 Assistant.
 
-The wizard uses a shared dark visual theme in `themes.py`, with neutral cards,
-amber selections and primary actions, and a four-stage header: Voice,
+The wizard uses THE ENGINE's shared black, charcoal, silver and red theme in
+`themes.py`, with neutral cards, red selections and primary actions, and a
+four-stage header: Voice,
 Intelligence, Capabilities, Ready. The standard window is 960 × 780, bounded
 by the available screen. Normal page content fits without scrolling at this
 size. Provider choices, connection/model settings, and chat/fast selectors use

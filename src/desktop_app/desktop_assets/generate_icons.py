@@ -1,5 +1,5 @@
 """
-Generate simple icons for the Jarvis desktop app.
+Generate simple icons for THE ENGINE desktop app.
 This creates idle and listening state icons.
 """
 
@@ -29,7 +29,7 @@ def _load_font(size: int) -> "ImageFont.FreeTypeFont | ImageFont.ImageFont":
 
 
 def create_icon(color: str, filename: str, size: int = 256) -> None:
-    """Create a simple circular icon with a 'J' letter."""
+    """Create a simple circular icon with an 'E' letter."""
     # Create image with transparency
     img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -42,10 +42,10 @@ def create_icon(color: str, filename: str, size: int = 256) -> None:
         outline=None
     )
 
-    # Draw letter J
+    # Draw letter E
     font = _load_font(size // 2)
 
-    text = "J"
+    text = "E"
     # Get text bounding box
     bbox = draw.textbbox((0, 0), text, font=font)
     text_width = bbox[2] - bbox[0]
@@ -94,13 +94,13 @@ if __name__ == '__main__':
     # Get the directory where this script is located
     script_dir = Path(__file__).parent
 
-    # Create idle icon (gray)
-    create_icon('#9E9E9E', str(script_dir / 'icon_idle.png'))
-    print("Created icon_idle.png")
+    # Create idle icon (silver)
+    create_icon('#a1a1aa', str(script_dir / 'icon_idle.png'))
+    print("🖼️ Created icon_idle.png")
 
-    # Create listening icon (green)
-    create_icon('#4CAF50', str(script_dir / 'icon_listening.png'))
-    print("Created icon_listening.png")
+    # Create listening icon (red)
+    create_icon('#dc2626', str(script_dir / 'icon_listening.png'))
+    print("🖼️ Created icon_listening.png")
 
-    print("\nIcon generation complete!")
+    print("\n✅ Icon generation complete!")
 

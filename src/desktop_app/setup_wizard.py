@@ -1,5 +1,5 @@
 """
-Jarvis Setup Wizard
+THE ENGINE Setup Wizard
 
 A setup wizard that checks for Ollama installation, running server, and required models.
 Guides users through the setup process with automated actions where possible.
@@ -544,7 +544,7 @@ class SetupWizard(QWizard):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("🚀 Jarvis Setup Wizard")
+        self.setWindowTitle("🚀 THE ENGINE Setup Wizard")
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
         # Supply artwork so Qt does not discover images from system applications.
         background = QPixmap(1, 1)
@@ -593,7 +593,7 @@ class SetupWizard(QWizard):
         # Custom button labels
         self.setButtonText(QWizard.WizardButton.NextButton, "Next →")
         self.setButtonText(QWizard.WizardButton.BackButton, "← Back")
-        self.setButtonText(QWizard.WizardButton.FinishButton, "🎉 Start Jarvis")
+        self.setButtonText(QWizard.WizardButton.FinishButton, "🎉 Start THE ENGINE")
         self.setButtonText(QWizard.WizardButton.CancelButton, "Exit")
         self.setButtonLayout([
             QWizard.WizardButton.CancelButton, QWizard.WizardButton.Stretch,
@@ -640,13 +640,13 @@ class SetupWizard(QWizard):
         return self._location_working
 
     def _apply_theme(self):
-        """Apply the shared Jarvis theme with SVG indicator icons."""
+        """Apply the shared THE ENGINE theme with SVG indicator icons."""
         icons = _ensure_icons()
         icon_css = _ICON_STYLESHEET_TEMPLATE.format(**icons)
         self.setStyleSheet(JARVIS_THEME_STYLESHEET + icon_css + """
             /* Additional wizard-specific overrides */
             QLabel#title {
-                color: #fbbf24;
+                color: #ef4444;
                 font-size: 24px;
                 font-weight: bold;
             }
@@ -655,11 +655,11 @@ class SetupWizard(QWizard):
                 font-size: 16px;
             }
             QLabel#status-success {
-                color: #4ade80;
+                color: #e4e4e7;
                 font-size: 14px;
             }
             QLabel#status-warning {
-                color: #fbbf24;
+                color: #ef4444;
                 font-size: 14px;
             }
             QLabel#status-error {
@@ -667,23 +667,23 @@ class SetupWizard(QWizard):
                 font-size: 14px;
             }
             QPushButton#secondary {
-                background-color: #1a1d26;
+                background-color: #3f3f46;
                 color: #f4f4f5;
             }
             QPushButton#secondary:hover {
-                background-color: #1e222c;
-                border-color: #f59e0b;
-                color: #fbbf24;
+                background-color: #3f3f46;
+                border-color: #dc2626;
+                color: #ef4444;
             }
             QPushButton#success {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #22c55e, stop:1 #16a34a);
-                color: #0a0b0f;
+                    stop:0 #a1a1aa, stop:1 #71717a);
+                color: #09090b;
                 border: none;
             }
             QPushButton#success:hover {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #4ade80, stop:1 #22c55e);
+                    stop:0 #e4e4e7, stop:1 #a1a1aa);
             }
         """ + WIZARD_STYLESHEET)
 
@@ -702,7 +702,7 @@ class WelcomePage(ScrollableWizardPage):
         # Header
         header_layout = QVBoxLayout()
 
-        title = QLabel("Welcome to your Jarvis")
+        title = QLabel("Welcome to THE ENGINE")
         title.setObjectName("title")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         header_layout.addWidget(title)
@@ -801,9 +801,9 @@ class WelcomePage(ScrollableWizardPage):
         if status_label:
             status_label.setText(status_text)
             if is_success:
-                status_label.setStyleSheet("font-size: 14px; color: #4ade80; background: transparent;")
+                status_label.setStyleSheet("font-size: 14px; color: #e4e4e7; background: transparent;")
             else:
-                status_label.setStyleSheet("font-size: 14px; color: #fbbf24; background: transparent;")
+                status_label.setStyleSheet("font-size: 14px; color: #ef4444; background: transparent;")
 
     def initializePage(self):
         """Called when page is shown."""
@@ -928,7 +928,7 @@ class ProviderChoicePage(ScrollableWizardPage):
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "Two ways to run Jarvis. Your models stay on hardware you control."
+            "Two ways to run THE ENGINE. Your models stay on hardware you control."
         )
         subtitle.setObjectName("subtitle")
         subtitle.setWordWrap(True)
@@ -959,7 +959,7 @@ class ProviderChoicePage(ScrollableWizardPage):
         self._button_group.addButton(self._openai_radio)
         openai_card = self._provider_card(
             self._openai_radio,
-            "Point Jarvis at a server that speaks the OpenAI API. This is "
+            "Point THE ENGINE at a server that speaks the OpenAI API. This is "
             "usually another local app (LM Studio, oMLX, llama.cpp, vLLM, "
             "LocalAI) running on your own machine or network. You provide its "
             "URL and model name on the next step.",
@@ -1154,7 +1154,7 @@ class OpenAICompatiblePage(ScrollableWizardPage):
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "Choose your local server, then select the models Jarvis will use."
+            "Choose your local server, then select the models THE ENGINE will use."
         )
         subtitle.setObjectName("subtitle")
         subtitle.setWordWrap(True)
@@ -1342,9 +1342,9 @@ class OpenAICompatiblePage(ScrollableWizardPage):
         )
         tip.setWordWrap(True)
         tip.setStyleSheet(
-            "background: rgba(245, 158, 11, 0.10);"
-            "border: 1px solid rgba(245, 158, 11, 0.25);"
-            "border-radius: 8px; padding: 12px 16px; color: #fbbf24; font-size: 13px;"
+            "background: rgba(220, 38, 38, 0.10);"
+            "border: 1px solid rgba(220, 38, 38, 0.25);"
+            "border-radius: 8px; padding: 12px 16px; color: #ef4444; font-size: 13px;"
         )
         layout.addWidget(tip)
 
@@ -1808,7 +1808,7 @@ class OllamaInstallPage(ScrollableWizardPage):
         title.setObjectName("title")
         layout.addWidget(title)
 
-        subtitle = QLabel("Ollama is required to run local AI models for Jarvis.")
+        subtitle = QLabel("Ollama is required to run local AI models for THE ENGINE.")
         subtitle.setObjectName("subtitle")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
@@ -1823,7 +1823,7 @@ class OllamaInstallPage(ScrollableWizardPage):
         card_layout.setSpacing(12)
 
         instructions_title = QLabel("📥 Installation Instructions")
-        instructions_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        instructions_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         card_layout.addWidget(instructions_title)
         card_layout.addSpacing(8)
 
@@ -1894,7 +1894,7 @@ class OllamaInstallPage(ScrollableWizardPage):
         if is_installed:
             self._is_installed = True
             self.status_label.setText(f"✅ Ollama is installed at: {path}")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
 
             # Update wizard status
             wizard = self.wizard()
@@ -1921,7 +1921,7 @@ class OllamaInstallPage(ScrollableWizardPage):
 
         if is_installed:
             self.status_label.setText(f"✅ Ollama is already installed at: {path}")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
         else:
             self.status_label.setText("")
 
@@ -1951,7 +1951,7 @@ class OllamaServerPage(ScrollableWizardPage):
         title.setObjectName("title")
         layout.addWidget(title)
 
-        subtitle = QLabel("The Ollama server needs to be running for Jarvis to use AI models.")
+        subtitle = QLabel("The Ollama server needs to be running for THE ENGINE to use AI models.")
         subtitle.setObjectName("subtitle")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
@@ -1966,7 +1966,7 @@ class OllamaServerPage(ScrollableWizardPage):
         card_layout.setSpacing(12)
 
         instructions_title = QLabel("🚀 Starting the Server")
-        instructions_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        instructions_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         card_layout.addWidget(instructions_title)
         card_layout.addSpacing(8)
 
@@ -2088,7 +2088,7 @@ class OllamaServerPage(ScrollableWizardPage):
         if is_running:
             self._is_running = True
             self.status_label.setText(f"✅ Ollama server is running (version {version})")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
 
             # Update wizard status
             wizard = self.wizard()
@@ -2117,7 +2117,7 @@ class OllamaServerPage(ScrollableWizardPage):
 
         if is_running:
             self.status_label.setText(f"✅ Ollama server is already running (version {version})")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
         else:
             self.status_label.setText("")
 
@@ -2174,7 +2174,7 @@ class ModelsPage(ScrollableWizardPage):
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "Jarvis needs a chat model (conversations) and a fast model "
+            "THE ENGINE needs a chat model (conversations) and a fast model "
             "(voice intent, tool routing). Pick them separately for "
             "best VRAM usage."
         )
@@ -2213,7 +2213,7 @@ class ModelsPage(ScrollableWizardPage):
 
         # Chat model dropdown
         chat_label = QLabel("🎯 Chat Model (conversations)")
-        chat_label.setStyleSheet("font-size: 15px; font-weight: bold; color: #fbbf24;")
+        chat_label.setStyleSheet("font-size: 15px; font-weight: bold; color: #ef4444;")
         card_layout.addWidget(chat_label)
 
         self._chat_combo = QComboBox()
@@ -2232,7 +2232,7 @@ class ModelsPage(ScrollableWizardPage):
 
         # Fast model dropdown
         fast_label = QLabel("⚡ Fast Model (voice intent, tool routing)")
-        fast_label.setStyleSheet("font-size: 15px; font-weight: bold; color: #a78bfa;")
+        fast_label.setStyleSheet("font-size: 15px; font-weight: bold; color: #a1a1aa;")
         card_layout.addWidget(fast_label)
 
         self._fast_combo = QComboBox()
@@ -2270,7 +2270,7 @@ class ModelsPage(ScrollableWizardPage):
         cl.setContentsMargins(18, 16, 18, 16)
         cl.setSpacing(12)
         mt = QLabel("📦 Required Models")
-        mt.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        mt.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         cl.addWidget(mt)
         cl.addSpacing(8)
         self.models_label = QLabel("Loading...")
@@ -2520,7 +2520,7 @@ class ModelsPage(ScrollableWizardPage):
     def _install_models(self):
         if not self._save_model_to_config():
             self.status_label.setText("Could not save model selection. Continuing...")
-            self.status_label.setStyleSheet("color: #fbbf24;")
+            self.status_label.setStyleSheet("color: #ef4444;")
         if not self._missing_models:
             self._is_complete = True
             self.completeChanged.emit()
@@ -2535,7 +2535,7 @@ class ModelsPage(ScrollableWizardPage):
             self.log_output.clear()
             self._update_models_display()
             self.status_label.setText("All models installed!")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
             return
         m = self._missing_models[self._current_model_index]
         self.install_btn.setEnabled(False)
@@ -2576,8 +2576,8 @@ class ModelsPage(ScrollableWizardPage):
 
     def _skip_models(self):
         self._is_complete = True
-        self.status_label.setText("Skipped model installation. Jarvis may not work correctly.")
-        self.status_label.setStyleSheet("color: #fbbf24;")
+        self.status_label.setText("Skipped model installation. THE ENGINE may not work correctly.")
+        self.status_label.setStyleSheet("color: #ef4444;")
         self.completeChanged.emit()
 
     def isComplete(self):
@@ -2650,12 +2650,12 @@ class WhisperSetupPage(ScrollableWizardPage):
 
         # Header - different text based on platform
         if self._is_apple_silicon:
-            title = QLabel("Let Jarvis hear you")
+            title = QLabel("Let THE ENGINE hear you")
             subtitle_text = (
                 "GPU-accelerated speech recognition. Choose language and model size."
             )
         else:
-            title = QLabel("Let Jarvis hear you")
+            title = QLabel("Let THE ENGINE hear you")
             subtitle_text = "Choose language mode and model size for speech recognition."
 
         title.setObjectName("title")
@@ -2696,20 +2696,20 @@ class WhisperSetupPage(ScrollableWizardPage):
             QPushButton {
                 text-align: center;
                 padding: 6px 12px;
-                border: 2px solid #27272a;
+                border: 2px solid #3f3f46;
                 border-radius: 6px;
-                background: #1a1d26;
+                background: #3f3f46;
                 color: #e4e4e7;
                 font-size: 12px;
             }
             QPushButton:hover {
-                border-color: #f59e0b;
-                background: #1e222c;
+                border-color: #dc2626;
+                background: #3f3f46;
             }
             QPushButton:checked {
-                border-color: #f59e0b;
-                background: rgba(245, 158, 11, 0.15);
-                color: #fbbf24;
+                border-color: #dc2626;
+                background: rgba(220, 38, 38, 0.15);
+                color: #ef4444;
             }
         """
         self._english_btn.setStyleSheet(lang_btn_style)
@@ -2762,14 +2762,14 @@ class WhisperSetupPage(ScrollableWizardPage):
                 height: 32px;
             }
             QSlider::groove:horizontal {
-                border: 1px solid #27272a;
+                border: 1px solid #3f3f46;
                 height: 4px;
-                background: #1a1d26;
+                background: #3f3f46;
                 border-radius: 2px;
                 margin: 0;
             }
             QSlider::handle:horizontal {
-                background: #f59e0b;
+                background: #dc2626;
                 border: none;
                 width: 16px;
                 height: 16px;
@@ -2777,10 +2777,10 @@ class WhisperSetupPage(ScrollableWizardPage):
                 border-radius: 8px;
             }
             QSlider::handle:horizontal:hover {
-                background: #fbbf24;
+                background: #ef4444;
             }
             QSlider::sub-page:horizontal {
-                background: rgba(245, 158, 11, 0.4);
+                background: rgba(220, 38, 38, 0.4);
                 border-radius: 2px;
             }
             QSlider::tick-mark {
@@ -2807,7 +2807,7 @@ class WhisperSetupPage(ScrollableWizardPage):
             font-size: 11px;
             color: #e4e4e7;
             padding: 6px 10px;
-            background: #1a1d26;
+            background: #3f3f46;
             border-radius: 6px;
         """)
         selection_layout.addWidget(self._model_info_label)
@@ -3059,9 +3059,9 @@ class WhisperSetupPage(ScrollableWizardPage):
         if status_label:
             status_label.setText(status_text)
             if is_success:
-                status_label.setStyleSheet("font-size: 12px; color: #4ade80; background: transparent;")
+                status_label.setStyleSheet("font-size: 12px; color: #e4e4e7; background: transparent;")
             else:
-                status_label.setStyleSheet("font-size: 12px; color: #fbbf24; background: transparent;")
+                status_label.setStyleSheet("font-size: 12px; color: #ef4444; background: transparent;")
 
     def _save_whisper_model_to_config(self):
         """Save the selected whisper model to config file."""
@@ -3140,11 +3140,11 @@ class WhisperSetupPage(ScrollableWizardPage):
         # Update status message based on setup state
         if status.is_fully_setup:
             self.status_label.setText("✅ MLX Whisper is ready! GPU-accelerated speech recognition enabled.")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
         elif self._is_bundled and not status.is_mlx_whisper_installed:
             # In bundled mode without MLX, faster-whisper is used automatically
             self.status_label.setText("✅ Speech recognition ready using faster-whisper.")
-            self.status_label.setStyleSheet("color: #4ade80;")
+            self.status_label.setStyleSheet("color: #e4e4e7;")
         else:
             if not status.is_ffmpeg_installed:
                 self.status_label.setText(
@@ -3277,11 +3277,11 @@ class LocationPage(ScrollableWizardPage):
         layout.setContentsMargins(28, 20, 28, 20)
 
         # Header
-        title = QLabel("Make Jarvis feel at home")
+        title = QLabel("Make THE ENGINE feel at home")
         title.setObjectName("title")
         layout.addWidget(title)
 
-        subtitle = QLabel("Location helps Jarvis provide weather, local services, and time-aware responses.")
+        subtitle = QLabel("Location helps THE ENGINE provide weather, local services, and time-aware responses.")
         subtitle.setObjectName("subtitle")
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
@@ -3296,7 +3296,7 @@ class LocationPage(ScrollableWizardPage):
         card_layout.setSpacing(12)
 
         status_title = QLabel("🔍 Detection Status")
-        status_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        status_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         card_layout.addWidget(status_title)
         card_layout.addSpacing(8)
 
@@ -3315,7 +3315,7 @@ class LocationPage(ScrollableWizardPage):
         config_layout.setSpacing(12)
 
         config_title = QLabel("⚙️ Manual Configuration (Optional)")
-        config_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        config_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         config_layout.addWidget(config_title)
         config_layout.addSpacing(8)
 
@@ -3431,10 +3431,10 @@ class LocationPage(ScrollableWizardPage):
         if resolved:
             self.ip_input.setText(resolved)
             self.test_result_label.setText(f"✅ Detected public IP: {resolved}")
-            self.test_result_label.setStyleSheet("color: #4ade80;")
+            self.test_result_label.setStyleSheet("color: #e4e4e7;")
         else:
             self.test_result_label.setText("⚠️ Could not detect public IP via DNS")
-            self.test_result_label.setStyleSheet("color: #fbbf24;")
+            self.test_result_label.setStyleSheet("color: #ef4444;")
 
     def _test_ip(self):
         """Test the entered IP address."""
@@ -3467,21 +3467,21 @@ class LocationPage(ScrollableWizardPage):
 
         if _is_private_ip(ip):
             self.test_result_label.setText("⚠️ This appears to be a private IP. Use your public IP instead.")
-            self.test_result_label.setStyleSheet("color: #fbbf24;")
+            self.test_result_label.setStyleSheet("color: #ef4444;")
             self.save_btn.setEnabled(False)
             self._validated_ip = None
             return
 
         if _is_cgnat_ip(ip):
             self.test_result_label.setText("⚠️ This is a CGNAT IP (100.64.0.0/10). Use your true public IP instead.")
-            self.test_result_label.setStyleSheet("color: #fbbf24;")
+            self.test_result_label.setStyleSheet("color: #ef4444;")
             self.save_btn.setEnabled(False)
             self._validated_ip = None
             return
 
         if not is_location_available():
             self.test_result_label.setText("⚠️ Cannot test: GeoLite2 database not installed")
-            self.test_result_label.setStyleSheet("color: #fbbf24;")
+            self.test_result_label.setStyleSheet("color: #ef4444;")
             self.save_btn.setEnabled(True)
             self._validated_ip = ip
             return
@@ -3490,14 +3490,14 @@ class LocationPage(ScrollableWizardPage):
 
         if "error" in location_info:
             self.test_result_label.setText("⚠️ IP not found in database. It may still work.")
-            self.test_result_label.setStyleSheet("color: #fbbf24;")
+            self.test_result_label.setStyleSheet("color: #ef4444;")
             self.save_btn.setEnabled(True)
             self._validated_ip = ip
         else:
             city = location_info.get("city", "Unknown")
             country = location_info.get("country", "Unknown")
             self.test_result_label.setText(f"✅ Location: {city}, {country}")
-            self.test_result_label.setStyleSheet("color: #4ade80;")
+            self.test_result_label.setStyleSheet("color: #e4e4e7;")
             self.save_btn.setEnabled(True)
             self._validated_ip = ip
 
@@ -3521,7 +3521,7 @@ class LocationPage(ScrollableWizardPage):
             _save_json(config_path, config)
 
             self.save_status_label.setText(f"✅ Saved to {config_path}")
-            self.save_status_label.setStyleSheet("color: #4ade80;")
+            self.save_status_label.setStyleSheet("color: #e4e4e7;")
             self._check_location_status()
 
         except Exception as e:
@@ -3615,7 +3615,7 @@ class DictationPage(ScrollableWizardPage):
         hotkey_layout.setSpacing(12)
 
         hotkey_title = QLabel("⌨️ Dictation Hotkey")
-        hotkey_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        hotkey_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         hotkey_layout.addWidget(hotkey_title)
 
         hotkey_desc = QLabel(
@@ -3630,7 +3630,7 @@ class DictationPage(ScrollableWizardPage):
         for value, label in self._hotkey_options():
             self._hotkey_combo.addItem(label, value)
         self._hotkey_combo.setStyleSheet(
-            "QComboBox { padding: 8px; font-size: 14px; background: #27272a; "
+            "QComboBox { padding: 8px; font-size: 14px; background: #3f3f46; "
             "color: #fafafa; border: 1px solid #3f3f46; border-radius: 6px; }"
         )
 
@@ -3651,7 +3651,7 @@ class DictationPage(ScrollableWizardPage):
         tips_layout.setSpacing(8)
 
         tips_title = QLabel("💡 How it Works")
-        tips_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        tips_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         tips_layout.addWidget(tips_title)
 
         tips = QLabel(
@@ -3735,12 +3735,12 @@ class MCPPage(ScrollableWizardPage):
         layout.setContentsMargins(28, 20, 28, 20)
 
         # Header
-        title = QLabel("Give Jarvis more abilities")
+        title = QLabel("Give THE ENGINE more abilities")
         title.setObjectName("title")
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "MCP (Model Context Protocol) servers give Jarvis extra abilities. "
+            "MCP (Model Context Protocol) servers give THE ENGINE extra abilities. "
             "Select any you'd like to enable — you can always change these later in Settings."
         )
         subtitle.setObjectName("subtitle")
@@ -3752,8 +3752,8 @@ class MCPPage(ScrollableWizardPage):
         # Node.js availability warning
         self._node_warning = QLabel(
             "⚠️  <b>Node.js not found.</b> The MCP servers below require Node.js to run. "
-            "<a href='https://nodejs.org/' style='color: #f59e0b;'>Download Node.js</a> "
-            "and restart Jarvis, or skip this page for now."
+            "<a href='https://nodejs.org/' style='color: #dc2626;'>Download Node.js</a> "
+            "and restart THE ENGINE, or skip this page for now."
         )
         self._node_warning.setOpenExternalLinks(True)
         self._node_warning.setWordWrap(True)
@@ -3813,9 +3813,9 @@ class MCPPage(ScrollableWizardPage):
         tip.setWordWrap(True)
         tip.setStyleSheet(
             "background: qlineargradient(x1:0, y1:0, x2:1, y2:0, "
-            "stop:0 rgba(245, 158, 11, 0.12), stop:1 rgba(139, 92, 246, 0.08));"
-            "border: 1px solid rgba(245, 158, 11, 0.25);"
-            "border-radius: 8px; padding: 12px 16px; color: #fbbf24; font-size: 13px;"
+            "stop:0 rgba(220, 38, 38, 0.12), stop:1 rgba(161, 161, 170, 0.08));"
+            "border: 1px solid rgba(220, 38, 38, 0.25);"
+            "border-radius: 8px; padding: 12px 16px; color: #ef4444; font-size: 13px;"
         )
         layout.addWidget(tip)
 
@@ -3886,7 +3886,7 @@ class SearchProvidersPage(ScrollableWizardPage):
     Ordering mirrors the runtime fallback chain: DDG → Brave → Wikipedia →
     honest "blocked" envelope. The page is always shown (even when nothing
     needs configuring) because the explainer itself is the point — users
-    should understand what Jarvis will and won't reach over the network
+    should understand what THE ENGINE will and won't reach over the network
     before they start using it.
     """
 
@@ -3903,7 +3903,7 @@ class SearchProvidersPage(ScrollableWizardPage):
         layout.addWidget(title)
 
         subtitle = QLabel(
-            "Jarvis uses DuckDuckGo for web search. When DuckDuckGo blocks a "
+            "THE ENGINE uses DuckDuckGo for web search. When DuckDuckGo blocks a "
             "request or has nothing useful, these optional fallbacks keep "
             "answers flowing — all off by default except Wikipedia."
         )
@@ -3929,7 +3929,7 @@ class SearchProvidersPage(ScrollableWizardPage):
             "DuckDuckGo is rate-limited. Free tier: 2,000 queries/month. "
             "Get a key at "
             "<a href='https://api.search.brave.com/app/keys' "
-            "style='color: #f59e0b;'>api.search.brave.com</a>."
+            "style='color: #dc2626;'>api.search.brave.com</a>."
         )
         brave_desc.setOpenExternalLinks(True)
         brave_desc.setWordWrap(True)
@@ -3971,15 +3971,15 @@ class SearchProvidersPage(ScrollableWizardPage):
         layout.addWidget(wiki_card)
 
         tip = QLabel(
-            "💡  When every provider fails, Jarvis tells you the search was "
+            "💡  When every provider fails, THE ENGINE tells you the search was "
             "blocked rather than making something up."
         )
         tip.setWordWrap(True)
         tip.setStyleSheet(
             "background: qlineargradient(x1:0, y1:0, x2:1, y2:0, "
-            "stop:0 rgba(245, 158, 11, 0.12), stop:1 rgba(139, 92, 246, 0.08));"
-            "border: 1px solid rgba(245, 158, 11, 0.25);"
-            "border-radius: 8px; padding: 12px 16px; color: #fbbf24; font-size: 13px;"
+            "stop:0 rgba(220, 38, 38, 0.12), stop:1 rgba(161, 161, 170, 0.08));"
+            "border: 1px solid rgba(220, 38, 38, 0.25);"
+            "border-radius: 8px; padding: 12px 16px; color: #ef4444; font-size: 13px;"
         )
         layout.addWidget(tip)
 
@@ -4066,12 +4066,12 @@ class CompletePage(ScrollableWizardPage):
         layout.addWidget(success_icon)
 
         # Header
-        title = QLabel("Meet your Jarvis")
+        title = QLabel("Meet THE ENGINE")
         title.setObjectName("title")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
 
-        subtitle = QLabel("Jarvis is ready to use. Click 'Start Jarvis' to launch the voice assistant.")
+        subtitle = QLabel("THE ENGINE is ready to use. Click 'Start THE ENGINE' to launch the voice assistant.")
         subtitle.setObjectName("subtitle")
         subtitle.setWordWrap(True)
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -4087,14 +4087,14 @@ class CompletePage(ScrollableWizardPage):
         card_layout.setSpacing(12)
 
         tips_title = QLabel("💡 Quick Tips")
-        tips_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #fbbf24;")
+        tips_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #ef4444;")
         card_layout.addWidget(tips_title)
         card_layout.addSpacing(8)
 
         tips = QLabel(
             "• Say your wake word (e.g. 'Jarvis') anywhere in your sentence to activate the assistant\n"
-            "• After Jarvis replies, speak your follow-up — no need to repeat the wake word\n"
-            "• Jarvis will appear in your system tray (menu bar on macOS)\n"
+            "• After THE ENGINE replies, speak your follow-up — no need to repeat the wake word\n"
+            "• THE ENGINE will appear in your system tray (menu bar on macOS)\n"
             "• Right-click the tray icon to access settings and controls\n"
             "• View logs by clicking '📝 View Logs' in the tray menu"
         )
@@ -4103,16 +4103,16 @@ class CompletePage(ScrollableWizardPage):
         card_layout.addWidget(tips)
 
         # Memory viewer tip with special styling
-        brain_tip = QLabel("🧠  Peek inside Jarvis's brain — open the Memory Viewer to see what he remembers")
+        brain_tip = QLabel("🧠  Peek inside THE ENGINE's memory — open the Memory Viewer to see what it remembers")
         brain_tip.setWordWrap(True)
         brain_tip.setStyleSheet("""
             background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                stop:0 rgba(245, 158, 11, 0.15), stop:1 rgba(139, 92, 246, 0.1));
-            border: 1px solid rgba(245, 158, 11, 0.3);
+                stop:0 rgba(220, 38, 38, 0.15), stop:1 rgba(161, 161, 170, 0.1));
+            border: 1px solid rgba(220, 38, 38, 0.3);
             border-radius: 8px;
             padding: 12px 16px;
             margin-top: 8px;
-            color: #fbbf24;
+            color: #ef4444;
             font-style: italic;
         """)
         card_layout.addWidget(brain_tip)

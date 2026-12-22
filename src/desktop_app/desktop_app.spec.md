@@ -2,7 +2,10 @@
 
 [Configuration file selection](../jarvis/config.spec.md) is shared with the daemon. Desktop configuration reads, writes and directory navigation use the selected file.
 
-This document outlines the architecture and behavior of the Jarvis Desktop App - a cross-platform PyQt6 system tray application that provides a graphical interface for the Jarvis voice assistant.
+This document outlines THE ENGINE desktop app, a cross-platform PyQt6 system
+tray interface for the voice assistant. Desktop-facing product labels use
+THE ENGINE; the `jarvis` package, runtime identifiers and existing user-data
+locations retain their established names.
 
 ## Overview
 
@@ -150,7 +153,7 @@ The central controller that manages:
 - Both bundled output capture and subprocess output support carriage-return progress and strip terminal control sequences. The desktop sets `TQDM_POSITION=-1` before loading dependencies so Hugging Face emits byte progress to non-terminal output, respecting explicit user environment overrides.
 - Clear resets both the timeline and download state. Report Issue includes the visible progress snapshot and applies the existing redaction rules to it.
 - Missing optional location support is reported once at startup with a pointer to Setup, without printing the full installation guide.
-- Missing optional location support is a warning, rendered in yellow because it degrades available functionality.
+- Missing optional location support is a warning, rendered in red because it degrades available functionality.
 
 Window visibility is user-controlled: starting or stopping the assistant never shows or hides the log viewer or the face window. The windows open automatically once at app launch; after that the tray menu's `📝 View Logs` and `👤 Show Face` actions open them, while window close controls and the face's `Hide face` menu can hide them (the diary dialog shown while stopping is raised on top but leaves those windows' visibility untouched).
 
@@ -165,15 +168,15 @@ observes that state during animation in both bundled and subprocess modes.
 
 The face is a compact frameless, translucent tool window, always on top without
 accepting focus or activating when shown. macOS keeps the tool window visible
-when another application is active. It paints an angular amber mask made from
+when another application is active. It paints an angular red mask made from
 straight connected light beams, small illuminated junctions, diamond eyes,
 cheek accents and a straight mouth seam. Slow paired energy highlights travel
 around the fixed beams on a twelve-second cycle, with greater intensity during
-processing. Fine amber strokes and fixed glowing junctions define the mask,
+processing. Fine red strokes and fixed glowing junctions define the mask,
 with a narrow ink outline for contrast on light backgrounds. The mask is 70%
 of the design width and 1.3 times as tall as it is wide. Diamond eyes sit 15%
 of its height above the centre, and the mouth spans 70% of its width at 25%
-of its height below the centre. Pupils are flat amber lights. There is
+of its height below the centre. Pupils are flat red lights. There is
 no background panel, grid, title bar, subtitle area or persistent toolbar.
 Eyes paint only their outlines and small lit pupils, with transparent
 interiors and surroundings. Contrast and glow follow those strokes; there is
@@ -200,7 +203,7 @@ does not track the pointer or analyse the desktop.
 
 - **Asleep:** straight closed eye beams and a still, dim silhouette after settling.
 - **Idle:** soft breathing, a straight mask seam and occasional blinks and glances.
-- **Listening:** receptive eyes and a close-fitting amber echo on a two-second cycle.
+- **Listening:** receptive eyes and a close-fitting red echo on a two-second cycle.
 - **Thinking:** pupils look gently upwards while the flowing beam highlights intensify.
 - **Speaking:** the mouth seam opens into a small, smoothly tapered waveform. It indicates
   the speaking state without measuring or recording audio.
@@ -223,7 +226,7 @@ Right-clicking the face opens a themed, opaque menu with a Hide Face action
 and every tray action, in tray order with the same separators. The actions are
 shared with the tray, so status labels, enabled states, callbacks and
 platform-specific recovery controls stay consistent while either menu is open.
-The popup uses the desktop's dark surface, amber selection and muted disabled
+The popup uses the desktop's dark surface, red selection and muted disabled
 items. Long menus scroll in one column within the available screen instead of
 spreading into clipped columns. The face retains its transparent background and non-activating presence.
 
@@ -412,17 +415,20 @@ All UI components use a consistent dark theme defined in `themes.py`:
 
 ```python
 COLORS = {
-    "bg_primary": "#09090b",      # Deep space black
-    "bg_secondary": "#18181b",    # Slightly lighter
-    "accent_primary": "#f59e0b",  # Amber
-    "accent_secondary": "#fbbf24", # Lighter amber
-    "text_primary": "#fafafa",    # White
-    "text_secondary": "#a1a1aa",  # Muted
+    "bg_primary": "#09090b",      # Black
+    "bg_secondary": "#18181b",    # Charcoal
+    "accent_primary": "#dc2626",  # Red
+    "accent_secondary": "#ef4444",
+    "text_primary": "#f4f4f5",    # Silver
+    "text_secondary": "#a1a1aa",  # Grey
     ...
 }
 ```
 
-Components use `JARVIS_THEME_STYLESHEET` for consistent styling across all dialogs and windows.
+Components use `JARVIS_THEME_STYLESHEET` for consistent styling across all
+dialogs and windows. THE ENGINE's desktop palette is red, grey, black and
+silver across the tray icons, splash screen, chat, setup wizard, memory
+viewer and assistant face.
 
 ## Update System
 

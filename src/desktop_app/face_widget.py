@@ -1,4 +1,4 @@
-"""A quiet, translucent amber face and shared desktop animation state."""
+"""A quiet, translucent red face and shared desktop animation state."""
 
 from __future__ import annotations
 import math
@@ -363,11 +363,11 @@ class FaceWidget(QWidget):
 
 
 class FaceWindow(QWidget):
-    """A standalone window containing the Jarvis face."""
+    """A standalone window containing the assistant face."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("🤖 Jarvis")
+        self.setWindowTitle("🤖 THE ENGINE")
         self.setMinimumSize(160, 208)
         self.resize(FaceWidget.DESIGN_WIDTH, FaceWidget.DESIGN_HEIGHT)
         self.setWindowFlags(
@@ -380,8 +380,8 @@ class FaceWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WidgetAttribute.WA_MacAlwaysShowToolWindow)
         self.setStyleSheet("background: transparent;")
-        self.setAccessibleName("Jarvis face")
-        self.setToolTip("Drag to move. Right-click for Jarvis controls.")
+        self.setAccessibleName("THE ENGINE face")
+        self.setToolTip("Drag to move. Right-click for THE ENGINE controls.")
         self._tray_menu: Optional[QMenu] = None
         self._drag_offset = None
 

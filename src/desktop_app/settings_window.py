@@ -1,5 +1,5 @@
 """
-⚙️ Jarvis Settings Window
+⚙️ THE ENGINE Settings Window
 
 Auto-generated settings UI driven by config metadata.
 Reads/writes config.json directly and groups settings by category.
@@ -235,7 +235,7 @@ def _build_field_metadata() -> List[FieldMeta]:
 
     # --- Wake Word ---
     f("wake_word", "Wake Word",
-      "Primary wake word to activate Jarvis",
+      "Primary wake word to activate THE ENGINE",
       "wake", "str")
     f("wake_fuzzy_ratio", "Fuzzy Match Ratio",
       "How loosely to match the wake word (0.0–1.0)",
@@ -339,7 +339,7 @@ def _build_field_metadata() -> List[FieldMeta]:
     # --- Features ---
     f("background_tasks_enabled", "Background Tasks",
       "Enable background work and the Task Centre. Uses extra system resources. "
-      "Restart Jarvis to apply changes to background execution.",
+      "Restart THE ENGINE to apply changes to background execution.",
       "features", "bool")
     f("web_search_enabled", "Web Search",
       "Enable web search tool",
@@ -356,7 +356,7 @@ def _build_field_metadata() -> List[FieldMeta]:
       "Search the text and Markdown folders you choose",
       "features", "bool")
     f("document_search_paths", "Document Search Folders",
-      "Folders Jarvis may read for document search (.txt and .md files only)",
+      "Folders THE ENGINE may read for document search (.txt and .md files only)",
       "features", "list")
     f("low_power_mode", "Low Power Mode",
       "Reduce background LLM residency and skip LLM startup warmup",
@@ -428,7 +428,7 @@ class SettingsWindow(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("⚙️ Jarvis Settings")
+        self.setWindowTitle("⚙️ THE ENGINE Settings")
         self.setMinimumSize(780, 560)
         self.resize(840, 620)
         self._widgets: Dict[str, Any] = {}  # key -> widget
@@ -452,7 +452,7 @@ class SettingsWindow(QDialog):
         header.setObjectName("title")
         layout.addWidget(header)
 
-        subtitle = QLabel("Changes are saved to config.json. Restart Jarvis to apply.")
+        subtitle = QLabel("Changes are saved to config.json. Restart THE ENGINE to apply.")
         subtitle.setObjectName("subtitle")
         layout.addWidget(subtitle)
 
@@ -737,7 +737,7 @@ class SettingsWindow(QDialog):
 
         # Header
         desc = QLabel(
-            "MCP (Model Context Protocol) servers give Jarvis extra tools — "
+            "MCP (Model Context Protocol) servers give THE ENGINE extra tools — "
             "file access, web search, databases, and more."
         )
         desc.setWordWrap(True)
@@ -780,7 +780,7 @@ class SettingsWindow(QDialog):
         self._mcp_detail = QLabel("")
         self._mcp_detail.setWordWrap(True)
         self._mcp_detail.setStyleSheet(
-            "background-color: #12141a; border: 1px solid #27272a; "
+            "background-color: #18181b; border: 1px solid #3f3f46; "
             "border-radius: 8px; padding: 12px; color: #a1a1aa; font-size: 12px;"
         )
         self._mcp_detail.setMinimumHeight(60)
@@ -807,7 +807,7 @@ class SettingsWindow(QDialog):
                 display = f"🔌 {name}"
             self._mcp_list.addItem(display)
         if self._mcp_list.count() == 0:
-            self._mcp_detail.setText("No MCP servers configured. Add one to extend Jarvis's capabilities.")
+            self._mcp_detail.setText("No MCP servers configured. Add one to extend THE ENGINE's capabilities.")
         else:
             self._mcp_list.setCurrentRow(0)
 
@@ -944,7 +944,7 @@ class SettingsWindow(QDialog):
             debug_log(f"settings saved to {self._config_path}", "settings")
             QMessageBox.information(
                 self, "✅ Saved",
-                "Settings saved. Restart Jarvis for changes to take effect."
+                "Settings saved. Restart THE ENGINE for changes to take effect."
             )
             self.accept()
         else:
@@ -1054,8 +1054,8 @@ class _MCPCatalogueDialog(QDialog):
         # Node.js availability warning
         node_warning = QLabel(
             "⚠️  <b>Node.js not found.</b> Most MCP servers require Node.js. "
-            "<a href='https://nodejs.org/' style='color: #f59e0b;'>Download Node.js</a> "
-            "and restart Jarvis to use them."
+            "<a href='https://nodejs.org/' style='color: #dc2626;'>Download Node.js</a> "
+            "and restart THE ENGINE to use them."
         )
         node_warning.setOpenExternalLinks(True)
         node_warning.setWordWrap(True)
@@ -1105,7 +1105,7 @@ class _MCPCatalogueDialog(QDialog):
 
             if entry.needs_api_key:
                 key_label = QLabel(f"🔑 Requires {entry.api_key_env_var}")
-                key_label.setStyleSheet("color: #fbbf24; font-size: 11px;")
+                key_label.setStyleSheet("color: #ef4444; font-size: 11px;")
                 text_layout.addWidget(key_label)
 
             card_layout.addLayout(text_layout, 1)

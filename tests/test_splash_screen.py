@@ -76,3 +76,17 @@ class TestSplashScreenColors:
 
         # Should be using the same color constants
         assert COLORS == THEME_COLORS
+
+    def test_brand_and_palette_match_engine_identity(self, qapp):
+        from PyQt6.QtWidgets import QLabel
+        from desktop_app.splash_screen import SplashScreen
+        from desktop_app.themes import COLORS
+
+        splash = SplashScreen()
+        try:
+            assert any(label.text() == "THE ENGINE" for label in splash.findChildren(QLabel))
+            assert COLORS["accent_primary"] == "#dc2626"
+            assert COLORS["bg_primary"] == "#09090b"
+            assert COLORS["text_primary"] == "#f4f4f5"
+        finally:
+            splash.close()

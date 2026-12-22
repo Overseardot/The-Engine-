@@ -52,7 +52,7 @@ _CARD_STYLE = f"""
 
 _BTN_STYLE = """
     QPushButton {
-        background-color: #27272a;
+        background-color: #3f3f46;
         color: #fafafa;
         border: 1px solid #3f3f46;
         border-radius: 6px;
@@ -62,13 +62,13 @@ _BTN_STYLE = """
     }
     QPushButton:hover {
         background-color: #3f3f46;
-        border-color: #f59e0b;
+        border-color: #dc2626;
     }
 """
 
 _DELETE_BTN_STYLE = """
     QPushButton {
-        background-color: #27272a;
+        background-color: #3f3f46;
         color: #ef4444;
         border: 1px solid #3f3f46;
         border-radius: 6px;

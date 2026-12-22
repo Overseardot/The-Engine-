@@ -1,7 +1,7 @@
 """
-🧠 Jarvis Memory Viewer
+🧠 THE ENGINE Memory Viewer
 
-A beautiful web interface for exploring Jarvis's conversation memories.
+A local web interface for exploring THE ENGINE's conversation memories.
 Run directly: python -m desktop_app.memory_viewer
 """
 
@@ -877,30 +877,30 @@ def index() -> str:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🧠 Jarvis Memory</title>
+    <title>🧠 THE ENGINE Memory</title>
     <style>
         :root {
-            /* Deep space theme with amber accents */
-            --bg-primary: #0a0b0f;
-            --bg-secondary: #12141a;
-            --bg-tertiary: #1a1d26;
-            --bg-card: #161920;
-            --bg-hover: #1e222c;
+            /* Black, charcoal, silver and red theme */
+            --bg-primary: #09090b;
+            --bg-secondary: #18181b;
+            --bg-tertiary: #3f3f46;
+            --bg-card: #18181b;
+            --bg-hover: #3f3f46;
 
-            --accent-primary: #f59e0b;
-            --accent-secondary: #fbbf24;
-            --accent-glow: rgba(245, 158, 11, 0.15);
-            --accent-muted: #92400e;
+            --accent-primary: #dc2626;
+            --accent-secondary: #ef4444;
+            --accent-glow: rgba(220, 38, 38, 0.15);
+            --accent-muted: #7f1d1d;
 
             --text-primary: #f4f4f5;
             --text-secondary: #a1a1aa;
             --text-muted: #71717a;
 
-            --border-color: #27272a;
-            --border-glow: rgba(245, 158, 11, 0.3);
+            --border-color: #3f3f46;
+            --border-glow: rgba(220, 38, 38, 0.3);
 
-            --success: #22c55e;
-            --warning: #f59e0b;
+            --success: #a1a1aa;
+            --warning: #dc2626;
             --error: #ef4444;
 
             --radius-sm: 6px;
@@ -937,8 +937,8 @@ def index() -> str:
             right: 0;
             bottom: 0;
             background:
-                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.08), transparent),
-                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(139, 92, 246, 0.05), transparent);
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(220, 38, 38, 0.08), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(161, 161, 170, 0.05), transparent);
             pointer-events: none;
             z-index: -1;
         }
@@ -2068,7 +2068,7 @@ def index() -> str:
         <div class="header-content">
             <div class="logo">
                 <span class="logo-icon">🧠</span>
-                <h1>Jarvis Memory</h1>
+                <h1>THE ENGINE Memory</h1>
             </div>
 
             <div class="search-container">
@@ -2835,7 +2835,7 @@ def index() -> str:
                 ctx.beginPath();
                 ctx.moveTo(from.x, from.y);
                 ctx.lineTo(to.x, to.y);
-                ctx.strokeStyle = 'rgba(245, 158, 11, 0.15)';
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.15)';
                 ctx.stroke();
             });
 
@@ -2855,8 +2855,8 @@ def index() -> str:
                     ctx.beginPath();
                     ctx.arc(pos.x, pos.y, radius + 6, 0, Math.PI * 2);
                     ctx.fillStyle = isSelected
-                        ? 'rgba(245, 158, 11, 0.25)'
-                        : 'rgba(245, 158, 11, 0.12)';
+                        ? 'rgba(220, 38, 38, 0.25)'
+                        : 'rgba(220, 38, 38, 0.12)';
                     ctx.fill();
                 }
 
@@ -2865,18 +2865,18 @@ def index() -> str:
                 ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
 
                 if (isSelected) {
-                    ctx.fillStyle = '#f59e0b';
+                    ctx.fillStyle = '#dc2626';
                 } else if (isRoot) {
-                    ctx.fillStyle = '#1a1d26';
+                    ctx.fillStyle = '#3f3f46';
                 } else if (node.has_children) {
-                    ctx.fillStyle = '#1e222c';
+                    ctx.fillStyle = '#3f3f46';
                 } else {
-                    ctx.fillStyle = '#161920';
+                    ctx.fillStyle = '#18181b';
                 }
                 ctx.fill();
 
                 ctx.lineWidth = (isSelected ? 2.5 : 1.5) / graphZoom;
-                ctx.strokeStyle = isSelected ? '#fbbf24' : isHovered ? '#f59e0b' : '#27272a';
+                ctx.strokeStyle = isSelected ? '#ef4444' : isHovered ? '#dc2626' : '#3f3f46';
                 ctx.stroke();
 
                 // Label
@@ -2884,7 +2884,7 @@ def index() -> str:
                 ctx.font = `500 ${fontSize}px system-ui, sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillStyle = isSelected ? '#fef3c7' : '#f4f4f5';
+                ctx.fillStyle = isSelected ? '#f4f4f5' : '#f4f4f5';
 
                 // Truncate name to fit
                 let label = node.name;
@@ -3832,7 +3832,7 @@ def main() -> None:
             pass
 
     print("\n" + "=" * 60)
-    print("🧠 Jarvis Memory Viewer")
+    print("🧠 THE ENGINE Memory Viewer")
     print("=" * 60)
     print(f"\n  📂 Database: {_get_db_path()}")
     print(f"  🌐 URL: http://localhost:{port}")

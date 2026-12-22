@@ -225,9 +225,9 @@ class _VersionCard(QFrame):
         if is_latest:
             latest_badge = QLabel("  LATEST  ")
             latest_badge.setStyleSheet(f"""
-                background-color: rgba(34, 197, 94, 0.12);
+                background-color: rgba(161, 161, 170, 0.12);
                 color: {COLORS['success']};
-                border: 1px solid rgba(34, 197, 94, 0.3);
+                border: 1px solid rgba(161, 161, 170, 0.3);
                 border-radius: 4px;
                 font-size: 10px;
                 font-weight: 700;
@@ -518,7 +518,7 @@ class UpdateProgressDialog(QDialog):
         self._connect_signals()
 
     def _setup_ui(self):
-        self.setWindowTitle("Updating Jarvis")
+        self.setWindowTitle("Updating THE ENGINE")
         self.setMinimumSize(450, 220)
         self.setWindowFlags(
             Qt.WindowType.Dialog

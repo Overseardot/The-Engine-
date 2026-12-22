@@ -88,12 +88,12 @@ class ChatTitleBar(QWidget):
 
 
 class JarvisOrb(QWidget):
-    """Resolution-independent amber core, with no external image assets."""
+    """Resolution-independent red core, with no external image assets."""
 
     def __init__(self, size: int, parent=None):
         super().__init__(parent)
         self.setFixedSize(size, size)
-        self.setAccessibleName('Jarvis')
+        self.setAccessibleName('THE ENGINE')
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -313,18 +313,18 @@ _MESSAGE_TEXT_STYLES = {
 }
 
 _DAEMON_STATUS_MESSAGES = {
-    "starting": "Starting Jarvis...",
-    "stopping": "Stopping Jarvis...",
+    "starting": "Starting THE ENGINE...",
+    "stopping": "Stopping THE ENGINE...",
     "stopped": "Start Listening from the tray to use chat.",
-    "crashed": "Jarvis stopped unexpectedly. Start Listening to reconnect.",
+    "crashed": "THE ENGINE stopped unexpectedly. Start Listening to reconnect.",
 }
 
 _DAEMON_STATUS_PLACEHOLDERS = {
-    "starting": "Jarvis is starting",
-    "stopping": "Jarvis is stopping",
+    "starting": "THE ENGINE is starting",
+    "stopping": "THE ENGINE is stopping",
     "stopped": "Start Listening from the tray to use chat",
     "crashed": "Start Listening from the tray to reconnect chat",
-    "running": "Message Jarvis…",
+    "running": "Message THE ENGINE…",
 }
 
 _HEADER_STATUS_TEXTS = {
@@ -359,7 +359,7 @@ class ChatWindow(QMainWindow):
         control_fn: Optional[Callable[[str, Optional[dict]], None]] = None,
     ) -> None:
         super().__init__()
-        self.setWindowTitle("Jarvis Chat")
+        self.setWindowTitle("THE ENGINE Chat")
         self.setObjectName('chatWindow')
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -424,7 +424,7 @@ class ChatWindow(QMainWindow):
             button.clicked.connect(callback)
         title_layout.addWidget(self.minimise_button)
         title_layout.addStretch()
-        capsule = QLabel('J A R V I S  /  CHAT')
+        capsule = QLabel('T H E  E N G I N E  /  CHAT')
         capsule.setObjectName('chatCapsule')
         capsule.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         title_layout.addWidget(capsule)
@@ -441,7 +441,7 @@ class ChatWindow(QMainWindow):
         header.addWidget(avatar)
         name_col = QVBoxLayout()
         name_col.setSpacing(3)
-        name_label = QLabel("Jarvis")
+        name_label = QLabel("THE ENGINE")
         name_label.setObjectName('chatName')
         name_col.addWidget(name_label)
         self._header_status = QLabel("")
@@ -506,7 +506,7 @@ class ChatWindow(QMainWindow):
         self.input_widget = QPlainTextEdit()
         self.input_widget.setPlaceholderText(_DAEMON_STATUS_PLACEHOLDERS["running"])
         self.input_widget.setFixedHeight(58)
-        self.input_widget.setAccessibleName('Message Jarvis')
+        self.input_widget.setAccessibleName('Message THE ENGINE')
         self.input_widget.setToolTip('Enter to send. Shift+Enter for a new line.')
         self.input_widget.setStyleSheet(_INPUT_STYLE)
         self.input_widget.keyPressEvent = self._input_key_press  # type: ignore[method-assign]
@@ -702,7 +702,7 @@ class ChatWindow(QMainWindow):
 
     def _on_busy(self) -> None:
         self._set_thinking(False)
-        self._append_system("Jarvis is busy with another query already.")
+        self._append_system("THE ENGINE is busy with another query already.")
 
     # --- Subprocess IPC entry point --------------------------------------
 
@@ -915,7 +915,7 @@ class ChatWindow(QMainWindow):
 
     def _refresh_status_label(self) -> None:
         if self._query_in_flight:
-            self._status_label.setText("  Jarvis is thinking…")
+            self._status_label.setText("  THE ENGINE is thinking…")
             self._status_label.setVisible(True)
             return
 

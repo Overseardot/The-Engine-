@@ -1,6 +1,6 @@
 # Chat Window Specification
 
-A text chat interface for Jarvis, alongside the existing voice path. Voice
+A text chat interface for THE ENGINE, alongside the existing voice path. Voice
 remains the primary modality; text is a first-class sibling that shares the
 same conversation, memory, and tools.
 
@@ -48,7 +48,7 @@ available. User and dictation capture pauses do not stop or restart text chat.
 A single `_chat_query_lock` guards the reply engine. The text path acquires
 it non-blocking: if a query is already running (voice or text), a new text
 submission is **rejected**, not queued, and the caller is notified via the
-`busy` event so the UI can show "Jarvis is busy" rather than silently
+`busy` event so the UI can show "THE ENGINE is busy" rather than silently
 dropping the message. The voice path acquires the same lock blocking (via
 `jarvis.daemon.query_lock`) so a voice query waits for an in-flight text
 query to finish rather than being dropped. Voice and text therefore cannot
@@ -178,22 +178,22 @@ Diary IPC still reaches the log viewer.
 A `QMainWindow` styled as a futuristic phone with a single contact:
 
 - A translucent, frameless window with a rounded graphite chassis, inset
-  display and amber accents from the shared theme. Its initial portrait size
+  display and red accents from the shared theme. Its initial portrait size
   is capped by the available screen, with a 380 × 560 minimum usable size.
 - A draggable top bar with accessible minimise and close controls. Double-click
   toggles maximise/restore; a bottom-right resize grip resizes the window.
   The platform close shortcut also hides the chat without ending the conversation.
-- A vector amber core emblem, compact chat capsule and home indicator complete
+- A vector red core emblem, compact chat capsule and home indicator complete
   the phone shell. No remote assets, network requests or decorative animations
   are required.
 - An empty conversation shows an introductory panel, never a fabricated message.
   It disappears as soon as a typed, seeded, assistant or local notice arrives.
 
-- A contact header (avatar, "Jarvis", and a presence line such as "Online" or
+- A contact header (avatar, "THE ENGINE", and a presence line such as "Online" or
   "Typing…" while a query is in flight).
 - A read-only transcript area: a scrollable stack of speech bubbles (theme
   colours from `themes.py`). The user's messages are right-aligned accent
-  bubbles, Jarvis's replies are left-aligned dark bubbles, and local notices
+  bubbles, THE ENGINE's replies are left-aligned dark bubbles, and local notices
   are small centred lines. Each bubble carries a small muted timestamp. Sent
   messages additionally carry a subtle `⟲` rewind button (see **Rewind**
   below) to the left of the bubble. Whenever any user, assistant, or local
@@ -212,7 +212,7 @@ A `QMainWindow` styled as a futuristic phone with a single contact:
   and resets the thinking indicator immediately. It is distinct from `request_stop` (full
   daemon shutdown) and never tears down the voice listener. Visible only
   while a query is in flight.
-- A status indicator label that shows "Jarvis is thinking…" while a query is
+- A status indicator label that shows "THE ENGINE is thinking…" while a query is
   running. When the daemon is starting, stopping, stopped, or has exited
   unexpectedly, the same area stays visible as a local lifecycle banner and
   explains whether the user should wait or start listening again.
@@ -265,7 +265,7 @@ cannot write to a dead pipe.
 
 All styling uses `JARVIS_THEME_STYLESHEET`, `CHAT_THEME_STYLESHEET` and the shared
 palette from `desktop_app.themes`. No
-hardcoded colours. The window is dark-themed and consistent with the rest of
+hardcoded colours. The window uses THE ENGINE's black, charcoal, silver and red palette and is consistent with the rest of
 the app.
 
 ### Lifecycle
