@@ -137,6 +137,9 @@ def _build_field_metadata() -> List[FieldMeta]:
     f("llm_thinking_enabled", "Chat Thinking Mode",
       "Let the chat model think/reason before answering (slower but may improve quality)",
       "llm", "bool")
+    f("advanced_reasoning_enabled", "Advanced Reasoning",
+      "Use extra stepwise verification guidance for complex requests",
+      "llm", "bool")
     f("intent_judge_thinking_enabled", "Intent Judge Thinking Mode",
       "Let the intent judge think before classifying (adds latency to wake detection)",
       "llm", "bool")

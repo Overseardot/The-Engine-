@@ -21,11 +21,15 @@ def test_declared_configuration_is_available_to_runtime_consumers():
 
 
 @pytest.mark.parametrize('key', [
-    'llm_thinking_enabled', 'intent_judge_thinking_enabled', 'dictation_thinking_enabled',
+    'llm_thinking_enabled', 'advanced_reasoning_enabled',
+    'intent_judge_thinking_enabled', 'dictation_thinking_enabled',
 ])
 @pytest.mark.parametrize('enabled', [False, True])
 def test_saved_thinking_switches_are_independent(key, enabled):
-    keys = ['llm_thinking_enabled', 'intent_judge_thinking_enabled', 'dictation_thinking_enabled']
+    keys = [
+        'llm_thinking_enabled', 'advanced_reasoning_enabled',
+        'intent_judge_thinking_enabled', 'dictation_thinking_enabled',
+    ]
     saved = {name: not enabled for name in keys}
     saved[key] = enabled
     cfg = settings(**saved)

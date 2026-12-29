@@ -170,6 +170,21 @@ The planner prompt instructs the model to emit:
   (run memory enrichment + tool router). The two states must stay
   distinguishable.
 
+### Advanced reasoning guidance
+
+`advanced_reasoning_guidance(cfg, query, plan)` enables a structural,
+language-agnostic reasoning instruction for complex requests. It activates for
+a plan with more than one meaningful work step, a long query or multiple
+sentence/question units. It remains disabled for a single reply-only plan and
+is controlled by `cfg.advanced_reasoning_enabled`, which defaults to true.
+
+The guidance directs the model to separate facts from assumptions, verify
+dependencies and intermediate conclusions, and check the result against the
+original request. It prohibits exposing private chain-of-thought and asks for
+a concise final answer with important tradeoffs or uncertainty visible.
+Native model reasoning remains independently controlled by
+`llm_thinking_enabled`.
+
 ### Engine integration
 
 The engine consumes the plan in two phases.
