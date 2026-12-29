@@ -55,6 +55,7 @@ from .prompt_dump import dump_reply_turn, is_enabled as _prompt_dump_enabled, ne
 from .prompts import ModelSize, detect_model_size, get_system_prompts
 from .compound_query import split_compound_query
 from .planner import (
+    advanced_reasoning_guidance,
     plan_query,
     format_plan_block,
     progress_nudge,
@@ -1719,6 +1720,13 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
         guidance = [_persona_prompt.strip()]
         # Add model-size-appropriate prompt components
         guidance.extend(prompts.to_list())
+
+        _advanced_reasoning = advanced_reasoning_guidance(
+            cfg, text, action_plan,
+        )
+        if _advanced_reasoning:
+            guidance.append(_advanced_reasoning)
+            debug_log("advanced reasoning guidance enabled for complex request", "planning")
 
         # Both current TTS engines (Piper, Chatterbox) only support English.
         # Responding in another language would produce garbled audio.

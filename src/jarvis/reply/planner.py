@@ -86,6 +86,48 @@ MIN_QUERY_CHARS = 4
 SEARCH_MEMORY_DIRECTIVE = "searchMemory"
 
 
+def advanced_reasoning_guidance(
+    cfg,
+    query: str,
+    plan: Sequence[str],
+) -> str:
+    """Return stepwise-reasoning guidance for genuinely complex requests.
+
+    The check is structural and language-agnostic: a usable plan with multiple
+    work phases, a long query, or several sentence/question units activates
+    the guidance. Short replies and one-step plans stay concise and fast.
+    """
+    if not bool(getattr(cfg, "advanced_reasoning_enabled", True)):
+        return ""
+
+    steps = [str(step).strip() for step in (plan or []) if str(step).strip()]
+    meaningful_steps = [
+        step for step in steps
+        if step != "Reply to the user." and not is_search_memory_step(step)
+    ]
+    text = str(query or "").strip()
+    sentence_units = sum(
+        1 for unit in re.split(r"[.!?。！？؛\n]+", text)
+        if len(unit.strip()) >= 4
+    )
+    complex_request = (
+        len(meaningful_steps) > 1
+        or len(text) >= 160
+        or sentence_units >= 2
+    )
+    if not complex_request:
+        return ""
+
+    return (
+        "ADVANCED REASONING: For this complex request, reason through the "
+        "task in stages internally. Separate facts from assumptions, verify "
+        "dependencies and intermediate conclusions, and check the result "
+        "against the user's original request before answering. Do not expose "
+        "private chain-of-thought; give the user a concise, complete result "
+        "and explain important tradeoffs or uncertainties."
+    )
+
+
 # URL fields accept Markdown links and scheme-less bare domains. Strip
 # wrappers and qualify domains before dispatch. Explicit URL key names and
 # URI formats identify these fields; place names and addresses remain literal.

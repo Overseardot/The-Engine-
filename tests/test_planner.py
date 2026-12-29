@@ -19,6 +19,7 @@ from jarvis.reply.planner import (
     SEARCH_MEMORY_DIRECTIVE,
     _is_trivial_plan,
     _parse_plan,
+    advanced_reasoning_guidance,
     format_plan_block,
     is_search_memory_step,
     memory_topic_of,
@@ -43,12 +44,46 @@ def _cfg(**overrides):
         "fast_model": "",
         "planner_enabled": True,
         "planner_timeout_sec": 3.0,
+        "advanced_reasoning_enabled": True,
     }
     base.update(overrides)
     # Mirror config load: Settings always carries the resolved active chat
     # model in llm_chat_model (= ollama_chat_model on the Ollama path).
     base.setdefault("llm_chat_model", base["ollama_chat_model"])
     return SimpleNamespace(**base)
+
+
+class TestAdvancedReasoning:
+    def test_complex_plan_receives_stepwise_guidance(self):
+        plan = [
+            "webSearch query='market conditions'",
+            "Retrieve the relevant comparison",
+            "Reply to the user.",
+        ]
+
+        guidance = advanced_reasoning_guidance(
+            _cfg(), "Compare my options and explain which is best.", plan,
+        )
+
+        assert guidance
+        assert "assumptions" in guidance.lower()
+        assert "user" in guidance.lower()
+
+    def test_simple_reply_plan_keeps_output_lean(self):
+        guidance = advanced_reasoning_guidance(
+            _cfg(), "Hello", ["Reply to the user."],
+        )
+
+        assert guidance == ""
+
+    def test_disabled_setting_removes_guidance(self):
+        guidance = advanced_reasoning_guidance(
+            _cfg(advanced_reasoning_enabled=False),
+            "Compare the tradeoffs between two approaches.",
+            ["webSearch query='approach comparison'", "Reply to the user."],
+        )
+
+        assert guidance == ""
 
 
 class TestParsePlan:

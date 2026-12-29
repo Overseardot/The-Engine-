@@ -115,6 +115,7 @@ class Settings:
     llm_api_key: str
     llm_chat_model: str
     llm_thinking_enabled: bool
+    advanced_reasoning_enabled: bool
     embedding_provider: str  # "" (= same as llm_provider) | "ollama" | "openai_compatible"
     embedding_base_url: str
     embedding_api_key: str
@@ -611,6 +612,7 @@ def get_default_config() -> Dict[str, Any]:
         # Intent Judge (LLM-based intent classification)
         # Always used when available, falls back to simple wake word detection
         "llm_thinking_enabled": False,  # Enable thinking/reasoning mode for chat (slower but may improve quality)
+        "advanced_reasoning_enabled": True,  # Add stepwise verification guidance to complex replies
         # Fast tier: the small, quick model behind real-time work (voice
         # intent, tool routing, quick classifications). Empty = automatic:
         # DEFAULT_FAST_MODEL on the Ollama chat path, the chat model on an
@@ -911,6 +913,7 @@ def load_settings() -> Settings:
         llm_api_key=llm_api_key,
         llm_chat_model=llm_chat_model,
         llm_thinking_enabled=bool(merged["llm_thinking_enabled"]),
+        advanced_reasoning_enabled=bool(merged["advanced_reasoning_enabled"]),
         embedding_provider=embedding_provider,
         embedding_base_url=embedding_base_url,
         embedding_api_key=embedding_api_key,

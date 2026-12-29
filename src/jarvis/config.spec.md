@@ -12,7 +12,7 @@ Saved opaque keys and literal values survive the existing migration and desktop-
 
 ## Runtime settings
 
-Every declared default is represented in typed runtime Settings. Saved values take precedence independently, including `llm_thinking_enabled`, `intent_judge_thinking_enabled` and `dictation_thinking_enabled`. These switches default to disabled and apply to their respective LLM contexts.
+Every declared default is represented in typed runtime Settings. Saved values take precedence independently, including `llm_thinking_enabled`, `advanced_reasoning_enabled`, `intent_judge_thinking_enabled` and `dictation_thinking_enabled`. The native-thinking switches default to disabled and apply to their respective LLM contexts. Advanced reasoning defaults to enabled and adds structured verification guidance only to complex replies; simple and one-step replies remain concise and use no extra guidance.
 
 `stop_commands` supplies the listener's text interruption phrases. An empty list disables text interruption phrases; intent judgement retains its stop decisions. `stop_command_fuzzy_ratio` supplies the same threshold to short-control matching and standalone-control priority during TTS echo handling. List normalisation follows the shared configuration list parser.
 

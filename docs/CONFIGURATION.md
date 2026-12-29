@@ -138,7 +138,8 @@ Both thresholds are exposed in the Settings window under *Whisper*.
 ```json
 {
   "planner_enabled": true,          // set to false to disable the planner entirely
-  "planner_timeout_sec": 6.0        // per-call timeout for plan and step-resolver LLM calls
+  "planner_timeout_sec": 6.0,       // per-call timeout for plan and step-resolver LLM calls
+  "advanced_reasoning_enabled": true // add stepwise verification guidance to complex replies
 }
 ```
 
