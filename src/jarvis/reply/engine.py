@@ -67,6 +67,7 @@ from .planner import (
     is_search_memory_step,
     resolve_next_tool_call as _resolve_plan_step,
 )
+from .evaluator import review_answer
 from ..tools.selection import select_tools, ToolSelectionStrategy
 import re
 import uuid
@@ -2108,6 +2109,9 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
     # The latest plausible natural-language candidate. Used by the max-turns
     # digest backstop when the loop exhausts without producing a reply.
     last_candidate_reply: Optional[str] = None
+    # Only genuine model prose is eligible for the final answer critic;
+    # digests and canned fallbacks leave this False.
+    critic_eligible = False
     max_turns = cfg.agentic_max_turns
     turn = 0
     empty_response_retry_used = False
@@ -2853,6 +2857,7 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
 
         reply = candidate_reply
         last_candidate_reply = candidate_reply
+        critic_eligible = not malformed_fallback
         break
 
     if not reply and _completion_evidence_missing():
@@ -2927,6 +2932,31 @@ def run_reply_engine(db: "Database", cfg, tts: Optional[Any],
     if not safe_reply:
         safe_reply = "Sorry, I had trouble processing that. Could you try again?"
         reply = safe_reply
+
+    # Final answer self-review. Fail-open inside review_answer and again here:
+    # a broken critic must never lose the answer. See evaluator.spec.md.
+    if critic_eligible and getattr(cfg, "answer_critic_enabled", False):
+        try:
+            verdict = review_answer(
+                user_query=redacted,
+                answer=safe_reply,
+                messages=messages,
+                cfg=cfg,
+                language=language,
+            )
+            revised = (getattr(verdict, "revised_answer", "") or "").strip()
+            if verdict is not None and not verdict.passed and revised and revised != safe_reply:
+                debug_log("answer critic replaced the draft", "critic")
+                safe_reply = revised
+                reply = revised
+            else:
+                debug_log(
+                    f"answer critic kept the draft ({getattr(verdict, 'reason', 'unknown')})",
+                    "critic",
+                )
+        except Exception as exc:
+            debug_log(f"answer critic hook failed open: {exc}", "critic")
+
     if safe_reply:
         # Quiet callers own delivery and activity logging of the reply.
         try:

@@ -303,6 +303,15 @@ requests do not supply this event.
 - **Output**: `ServerCapabilities{reachable, chat, tools, embeddings, models}`. Consumed only by the wizard to render an honest capability summary and offer the Ollama-embeddings fallback. Never persisted.
 - **Limits**: `timeout_sec` default 8s per sub-request. Issues up to two `/chat/completions` calls (plain + tool), one `/embeddings`, one `/models`. Fail-soft: every error collapses to a `False` flag; a `ConnectionError` short-circuits to `reachable=False`.
 
+## 16. Answer Critic (final self-review)
+
+- **File**: [src/jarvis/reply/evaluator.py](src/jarvis/reply/evaluator.py) — `review_answer()` and `summarise_tool_evidence()`. Contract: [evaluator.spec.md](src/jarvis/reply/evaluator.spec.md).
+- **Trigger**: once per reply, after the agentic loop produces genuine model prose and before printing, TTS or memory writes. Runs only when `answer_critic_enabled` is true. Max-turn digests and canned error fallbacks bypass it, and cancellation returns before the review.
+- **Model / gating**: `resolve_model(cfg, Tier.FAST)` through `get_llm_backend(cfg)`, temperature 0, `_CRITIC_TIMEOUT_SEC` (45s), `_CRITIC_MAX_TOKENS` (700). Any missing config, timeout, connection error, empty response or JSON parse failure fails open to the original draft.
+- **Inputs**: the redacted user query, the candidate answer, detected language, and bounded tool evidence collected from native `role: "tool"` messages and text-protocol `[Tool result:` user messages (`_EVIDENCE_ENTRY_CHARS` 1,500 each, `_EVIDENCE_MAX_CHARS` 6,000 total). All text passes through `redact()`; tool content is fenced as data in the prompt.
+- **Output**: one JSON object `{passed, issues[], revised_answer}`. A failed verdict with a non-empty `revised_answer` replaces the draft for output, TTS and memory; a failed verdict without a usable rewrite keeps the draft; a passing verdict discards any supplied rewrite.
+- **Side effects**: one inference call only. It never calls tools, extends the loop or writes memory itself.
+
 ---
 
 ## Frequency / Size Summary
@@ -326,6 +335,7 @@ requests do not supply this event.
 | 12 | Planner (plan_query) | 1 | yes (planner_enabled) | LARGE/SMALL (tracks chat model) |
 | 13 | Plan step resolver | 0-N (SMALL only) | auto by size + plan | tracks chat model (CHAT tier; runs only when that model is SMALL) |
 | 14 | Tool-specific | per-tool | n/a | LARGE |
+| 16 | Answer critic | 0-1 | yes (`answer_critic_enabled`) | SMALL (FAST tier) |
 
 ## Size-aware auto switches
 
@@ -341,7 +351,7 @@ Driven by `detect_model_size(model_name) → SMALL (≤7.5B) | LARGE (>7.5B)` �
 ## Config keys
 
 - Models: `llm_chat_model` (CHAT tier), `fast_model` (FAST tier). Every context resolves via `resolve_model(cfg, tier)`. Legacy on-disk keys (`ollama_chat_model` as a v1 → v2 alias; `intent_judge_model` / `tool_router_model` / `evaluator_model` / `planner_model` folded into `fast_model` by the v2 → v3 migration) are readable but no longer part of `Settings`.
-- Flags: `memory_digest_enabled`, `tool_result_digest_enabled`, `llm_thinking_enabled`, `intent_judge_thinking_enabled`, `tool_selection_strategy`, `low_power_mode`
+- Flags: `memory_digest_enabled`, `tool_result_digest_enabled`, `llm_thinking_enabled`, `intent_judge_thinking_enabled`, `tool_selection_strategy`, `low_power_mode`, `answer_critic_enabled`
 - Timeouts: `llm_chat_timeout_sec` (180s), `llm_digest_timeout_sec` (8s, shared across #4/#5/#6), `llm_tools_timeout_sec`, `intent_judge_timeout_sec` (6s), `planner_timeout_sec` (3s)
 - Caps: `agentic_max_turns` (8), `tool_search_max_calls` (3), `_LLM_MAX_SELECTED` (5), `_DIGEST_MAX_CHARS` (400), `_TOOL_DIGEST_MAX_CHARS` (600). Per-context `max_tokens` caps are listed above; classification budgets include reasoning plus the answer, and rewrite tasks scale with input length.
 - Runtime residency: `low_power_mode` skips startup LLM warmups and shortens Ollama `keep_alive` for intent judge and warmup calls from `"30m"` to `"1m"`. It does not change prompts, model selection, timeouts, or context limits.

@@ -256,6 +256,8 @@ class Settings:
     # the critical path — a long timeout would dominate first-token
     # latency for every query. Planner fails open on timeout.
     planner_timeout_sec: float
+    # Final-answer self-review pass (see reply/evaluator.spec.md).
+    answer_critic_enabled: bool
 
     # Location Services
     location_enabled: bool
@@ -651,6 +653,8 @@ def get_default_config() -> Dict[str, Any]:
         # the chat model; the fast tier resolves its steps for small models.
         "planner_enabled": True,
         "planner_timeout_sec": 3.0,
+        # Final-answer self-review on the fast tier. Fails open to the draft.
+        "answer_critic_enabled": True,
 
         # Stop Commands
         "stop_commands": ["stop", "quiet", "shush", "silence", "enough", "shut up"],
@@ -866,6 +870,7 @@ def load_settings() -> Settings:
         planner_timeout_sec = float(merged.get("planner_timeout_sec", 3.0))
     except (TypeError, ValueError):
         planner_timeout_sec = 3.0
+    answer_critic_enabled = bool(merged.get("answer_critic_enabled", True))
     try:
         tool_search_max_calls = int(merged.get("tool_search_max_calls", 3))
     except (TypeError, ValueError):
@@ -1007,6 +1012,7 @@ def load_settings() -> Settings:
         tool_search_max_calls=tool_search_max_calls,
         planner_enabled=planner_enabled,
         planner_timeout_sec=planner_timeout_sec,
+        answer_critic_enabled=answer_critic_enabled,
 
         # Location Services
         location_enabled=location_enabled,
