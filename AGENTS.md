@@ -63,6 +63,7 @@ Any code change must either adhere to our spec files perfectly or you should ask
 | `src/jarvis/utils/location.spec.md` | GeoIP location detection | Privacy-first; local GeoLite2 DB only |
 | `src/jarvis/utils/system_stats.spec.md` | Read-only host CPU/RAM/disk/GPU snapshot for the dashboard | Hardware capacity figures only; no process, file or network data; sensors fail soft |
 | `src/jarvis/tools/history.spec.md` | Durable redacted tool-call history and dashboard read model | One row per dispatch; arguments redacted and bounded; writes never break tool execution |
+| `src/desktop_app/dashboard_window.spec.md` | Themed dashboard with system, engine, task and tool-history panels | Read-only views over core stores; provider-injected data; reuses theme colours |
 | `src/jarvis/memory/graph.spec.md` | Node graph memory (v2), self-organising tree, UI explorer | Dynamic structure; access-aware; auto-split/merge (future) |
 | `src/jarvis/memory/summariser.spec.md` | Diary summariser prompt contract, hygiene rules (deflection, attribution, topic separation), post-process scrub, and bulk-sweep clean button | Two-layer defence: prompt + deterministic scrub; corrupted summaries poison every downstream consumer |
 | `src/jarvis/memory/recall_gate.spec.md` | Deterministic skip-enrichment heuristic when the hot window covers a follow-up | Fail-open; language-agnostic via `\w{3,}` + `re.UNICODE`; planner intent always wins |

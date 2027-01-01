@@ -36,6 +36,7 @@ src/desktop_app/
 ├── themes.py            # Qt stylesheets and color palette
 ├── diary_dialog.py      # End-of-session diary update dialog
 ├── task_centre.py       # Interactive local task queue and monitor
+├── dashboard_window.py  # Read-only system, engine, task and tool-history dashboard
 ├── chat_window.py       # Text chat interface (see chat_window.spec.md)
 ├── memory_viewer.py     # Flask-based memory browser
 ├── updater.py           # Update checking logic
@@ -139,7 +140,20 @@ The central controller that manages:
 | **SetupWizard** | First-run configuration (Ollama, models, profile) |
 | **DictationHistoryWindow** | Scrollable list of past dictations with copy/delete/clear actions |
 | **TaskCentreWindow** | Submit, monitor, and cancel prompts executed by the local task service |
+| **DashboardWindow** | Read-only dashboard for CPU/RAM/swap/disk/GPU, engine and model state, recent tasks and redacted tool history, with a clear-history action (see `dashboard_window.spec.md`) |
 | **ChatWindow** | Text chat interface alongside voice; shares one conversation with the voice path and is enabled only while the daemon is running (see `chat_window.spec.md`) |
+
+### Dashboard
+
+The tray's **📊 Dashboard** action opens `DashboardWindow`, a read-only
+observability surface. The tray constructs it lazily and wires the real
+providers: `system_stats.collect_system_stats` for hardware, a lightweight
+settings/tray snapshot for engine and model state, `jarvis.tasks.read_recent_tasks`
+for persisted tasks, and `ToolHistoryStore` for redacted tool calls. The window
+refreshes on a five-second timer and on demand, isolates each panel's failures,
+and clears tool history only after confirmation. Its full contract lives in
+`dashboard_window.spec.md`. The dashboard never starts or stops the daemon and
+never changes configuration.
 
 ### Activity log and downloads
 

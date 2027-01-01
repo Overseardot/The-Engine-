@@ -5,8 +5,10 @@ from __future__ import annotations
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
+import sqlite3
 import threading
 from math import isfinite
+from pathlib import Path
 import time
 import uuid
 from typing import Callable, Optional
@@ -16,6 +18,44 @@ from .utils.redact import redact
 
 DEFAULT_TASK_HISTORY = 200
 TASK_EVENT_PREFIX = "__TASK__:"
+
+_TASK_READ_COLUMNS = (
+    "id, prompt, status, result, error, created_at, started_at, completed_at"
+)
+
+
+def read_recent_tasks(db_path: str, limit: int = 20) -> list[dict]:
+    """Read persisted task records newest-first without opening the engine.
+
+    The desktop dashboard uses this read-only path so it never loads the
+    vector extensions or starts a task worker. Missing files, missing tables
+    and locked databases yield an empty list rather than raising.
+    """
+    try:
+        bounded = max(1, min(100, int(limit)))
+    except (TypeError, ValueError):
+        bounded = 20
+
+    if not db_path or not Path(db_path).exists():
+        return []
+
+    uri = Path(db_path).resolve().as_uri() + "?mode=ro"
+    connection: Optional[sqlite3.Connection] = None
+    try:
+        connection = sqlite3.connect(uri, uri=True, timeout=5)
+        connection.row_factory = sqlite3.Row
+        rows = connection.execute(
+            f"SELECT {_TASK_READ_COLUMNS} FROM task_records "
+            "ORDER BY created_at DESC LIMIT ?",
+            (bounded,),
+        ).fetchall()
+    except sqlite3.Error:
+        return []
+    finally:
+        if connection is not None:
+            connection.close()
+
+    return [dict(row) for row in rows]
 
 
 def run_reply_engine(*args, **kwargs):

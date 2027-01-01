@@ -1946,6 +1946,12 @@ class JarvisSystemTray:
         self.menu.addAction(self.tasks_action)
         self._refresh_task_interface()
 
+        # Dashboard action
+        self.dashboard = None
+        self.dashboard_action = QAction("📊 Dashboard")
+        self.dashboard_action.triggered.connect(self.show_dashboard)
+        self.menu.addAction(self.dashboard_action)
+
         # Memory viewer action
         self.memory_action = QAction("🧠 Memory Viewer")
         self.memory_action.triggered.connect(self.show_memory_viewer)
@@ -2291,6 +2297,54 @@ class JarvisSystemTray:
         self.task_centre.show()
         self.task_centre.raise_()
         self.task_centre.activateWindow()
+
+    def show_dashboard(self) -> None:
+        """Open the read-only dashboard, wiring its local data providers once."""
+        if self.dashboard is None:
+            from desktop_app.dashboard_window import DashboardWindow
+            from jarvis.config import load_settings
+            from jarvis.tasks import read_recent_tasks
+            from jarvis.tools.history import ToolHistoryStore
+
+            try:
+                initial_cfg = load_settings()
+            except Exception as exc:
+                debug_log(f"dashboard config load failed: {exc}", "desktop")
+                initial_cfg = None
+            db_path = getattr(initial_cfg, "db_path", None) or _default_db_path()
+            history_store = ToolHistoryStore(db_path)
+
+            def _engine_status() -> dict:
+                try:
+                    current = load_settings()
+                except Exception:
+                    current = initial_cfg
+                mcps = getattr(current, "mcps", {}) or {}
+                return {
+                    "daemon_running": bool(
+                        self.is_listening
+                        or self.daemon_process is not None
+                        or self.daemon_thread is not None
+                    ),
+                    "listening": bool(self.is_listening),
+                    "provider": getattr(current, "llm_provider", None),
+                    "chat_model": getattr(current, "llm_chat_model", None),
+                    "fast_model": getattr(current, "fast_model", None),
+                    "embedding_model": getattr(current, "embedding_model", None),
+                    "mcp_servers": len(mcps) if isinstance(mcps, dict) else 0,
+                }
+
+            self.dashboard = DashboardWindow(
+                status_provider=_engine_status,
+                task_provider=lambda: read_recent_tasks(db_path, 20),
+                history_provider=lambda: history_store.recent(50),
+                clear_history_callback=history_store.clear,
+            )
+
+        self.dashboard.refresh()
+        self.dashboard.show()
+        self.dashboard.raise_()
+        self.dashboard.activateWindow()
 
     def submit_task(self, prompt: str, *, request_id: str):
         """Submit a prompt to the in-process or subprocess daemon."""
