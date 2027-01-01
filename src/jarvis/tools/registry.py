@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Optional, Dict, Any, Tuple, List
 import threading
 import sys
+import time
 
 if sys.version_info < (3, 11):
     from exceptiongroup import BaseExceptionGroup
@@ -24,6 +25,8 @@ from .types import ToolExecutionResult
 from ..config import Settings
 from .external.mcp_client import MCPClient
 from ..debug import debug_log
+from ..utils.redact import redact
+from .history import summarise_tool_args
 
 
 # Registry of all builtin tools
@@ -292,7 +295,7 @@ def generate_tools_description(allowed_tools: Optional[List[str]] = None, mcp_to
     return "\n".join(lines)
 
 
-def run_tool_with_retries(
+def _dispatch_tool_with_retries(
     db,
     cfg: Settings,
     tool_name: str,
@@ -361,4 +364,75 @@ def run_tool_with_retries(
     debug_log(f"unknown tool requested: {tool_name}", "tools")
     return ToolExecutionResult(success=False, reply_text=None, error_message=f"Unknown tool: {tool_name}")
 
+
+def _record_tool_dispatch(
+    db,
+    tool_name: str,
+    tool_args: Optional[Dict[str, Any]],
+    result: Optional[ToolExecutionResult],
+    started: float,
+    raised_error: Optional[str] = None,
+) -> None:
+    """Best-effort redacted history write. Never raises into the loop."""
+    recorder = getattr(db, "record_tool_call", None)
+    if not callable(recorder):
+        return
+    try:
+        duration_ms = max(0, int((time.monotonic() - started) * 1000))
+        if result is not None:
+            success = bool(getattr(result, "success", False))
+            error_message = getattr(result, "error_message", None)
+        else:
+            success = False
+            error_message = raised_error
+        if error_message:
+            error_message = redact(str(error_message), max_len=500)
+        recorder(
+            tool_name=str(tool_name)[:200],
+            arguments_summary=summarise_tool_args(tool_args),
+            success=success,
+            duration_ms=duration_ms,
+            error_message=error_message,
+        )
+    except Exception as exc:  # History is observability, never a control path.
+        debug_log(f"tool history recording failed: {exc}", "tools")
+
+
+def run_tool_with_retries(
+    db,
+    cfg: Settings,
+    tool_name: str,
+    tool_args: Optional[Dict[str, Any]],
+    system_prompt: str,
+    original_prompt: str,
+    redacted_text: str,
+    max_retries: int = 1,
+    language: Optional[str] = None,
+    transcript_context: str = "",
+    cancel_event=None,
+) -> ToolExecutionResult:
+    """Dispatch one tool call and record a redacted history row."""
+    started = time.monotonic()
+    try:
+        result = _dispatch_tool_with_retries(
+            db,
+            cfg,
+            tool_name,
+            tool_args,
+            system_prompt,
+            original_prompt,
+            redacted_text,
+            max_retries=max_retries,
+            language=language,
+            transcript_context=transcript_context,
+            cancel_event=cancel_event,
+        )
+    except Exception as exc:
+        _record_tool_dispatch(
+            db, tool_name, tool_args, None, started,
+            raised_error=f"{type(exc).__name__}: {exc}",
+        )
+        raise
+    _record_tool_dispatch(db, tool_name, tool_args, result, started)
+    return result
 

@@ -57,6 +57,19 @@ CREATE TABLE IF NOT EXISTS task_records (
   completed_at  REAL
 );
 
+-- Redacted record of tool dispatches for the dashboard history panel.
+CREATE TABLE IF NOT EXISTS tool_call_history (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at        TEXT NOT NULL,
+  tool_name         TEXT NOT NULL,
+  arguments_summary TEXT NOT NULL DEFAULT '',
+  success           INTEGER NOT NULL,
+  duration_ms       INTEGER,
+  error_message     TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_tool_call_history_created
+  ON tool_call_history(created_at DESC);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS summaries_fts USING fts5(
   summary,
   topics,
@@ -212,6 +225,82 @@ class Database:
                 (keep,),
             )
             self.conn.commit()
+
+    def record_tool_call(
+        self,
+        *,
+        tool_name: str,
+        arguments_summary: str,
+        success: bool,
+        duration_ms: Optional[int] = None,
+        error_message: Optional[str] = None,
+    ) -> None:
+        """Insert one redacted tool-dispatch row and retain the newest set."""
+        from ..tools.history import MAX_HISTORY_ROWS
+
+        timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        with self._lock:
+            self.conn.execute(
+                """
+                INSERT INTO tool_call_history
+                (created_at, tool_name, arguments_summary, success,
+                 duration_ms, error_message)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    timestamp,
+                    str(tool_name)[:200],
+                    arguments_summary or "",
+                    1 if success else 0,
+                    duration_ms,
+                    (error_message or None),
+                ),
+            )
+            self.conn.execute(
+                """
+                DELETE FROM tool_call_history
+                WHERE id NOT IN (
+                    SELECT id FROM tool_call_history
+                    ORDER BY id DESC LIMIT ?
+                )
+                """,
+                (MAX_HISTORY_ROWS,),
+            )
+            self.conn.commit()
+
+    def get_tool_call_history(self, limit: int = 50) -> list[dict]:
+        """Return newest-first tool history rows as plain mappings."""
+        bounded = max(1, min(200, int(limit)))
+        with self._lock:
+            rows = self.conn.execute(
+                """
+                SELECT id, created_at, tool_name, arguments_summary,
+                       success, duration_ms, error_message
+                FROM tool_call_history
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (bounded,),
+            ).fetchall()
+        return [
+            {
+                "id": row["id"],
+                "created_at": row["created_at"],
+                "tool_name": row["tool_name"],
+                "arguments_summary": row["arguments_summary"] or "",
+                "success": bool(row["success"]),
+                "duration_ms": row["duration_ms"],
+                "error_message": row["error_message"],
+            }
+            for row in rows
+        ]
+
+    def clear_tool_call_history(self) -> int:
+        """Delete all tool history rows and return the number removed."""
+        with self._lock:
+            cursor = self.conn.execute("DELETE FROM tool_call_history")
+            self.conn.commit()
+            return int(cursor.rowcount or 0)
 
     def search_hybrid(self, fts_query: str, query_vec_json: Optional[str], top_k: int = 8) -> list[sqlite3.Row]:
         with self._lock:
