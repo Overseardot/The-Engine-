@@ -32,6 +32,16 @@ These are product direction statements, not claims that every capability or plat
 
 THE ENGINE is in its foundation and stabilisation stage. The immediate priorities are to establish a reliable development baseline, make the project identity consistent, and verify the inherited functionality before adding major new capabilities.
 
+## What it can do today
+
+- **Voice and text in one conversation:** local Whisper speech recognition, local Piper and Chatterbox speech, wake-word and hot-window activation, interruptible playback, and hold-to-dictate with paste.
+- **A real assistant loop:** a bounded tool-using reply engine with a task planner, plus diary and self-organising graph memory that stay on the device.
+- **Built-in tools:** web search, webpage reading, home-directory file operations, opt-in document search, screenshot OCR, weather, world time, a calculator, unit conversion and nutrition tracking.
+- **A desktop dashboard:** live CPU, memory, disk and GPU monitors, engine and model status, recent tasks and a redacted history of tool calls.
+- **More tools through MCP:** configure local MCP servers for browser automation, GitHub, calendars, smart-home control and other integrations.
+
+Capabilities that depend on a specific proprietary cloud service with no local option are intentionally not included.
+
 ## Development
 
 The repository's development rules are maintained in [AGENTS.md](AGENTS.md). Evaluation notes are in [EVALS.md](EVALS.md), and product design documents are in [docs/designs](docs/designs/).
