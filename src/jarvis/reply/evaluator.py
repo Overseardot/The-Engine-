@@ -10,6 +10,7 @@ extends the agentic loop and fails open to the original draft. See
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -125,7 +126,13 @@ def _parse_verdict(raw: str) -> CriticVerdict:
                 issues.append(text)
 
     revised = data.get("revised_answer")
-    revised_text = " ".join(str(revised).split()) if revised is not None else ""
+    if revised is None:
+        revised_text = ""
+    else:
+        # Preserve line structure for text answers while normalising the
+        # whitespace inside each line and collapsing runs of blank lines.
+        lines = [" ".join(str(line).split()) for line in str(revised).splitlines()]
+        revised_text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
     if passed:
         # A passing verdict must not silently rewrite a good answer.

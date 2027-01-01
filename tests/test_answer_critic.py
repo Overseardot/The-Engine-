@@ -89,6 +89,21 @@ def test_failing_verdict_carries_issues_and_rewrite(patched_backend):
     assert "24 C" in verdict.revised_answer
 
 
+def test_rewrite_preserves_line_breaks(patched_backend):
+    payload = (
+        '{"passed": false, "issues": ["missing steps"], '
+        '"revised_answer": "First do this.\\n\\nThen do that."}'
+    )
+    patched_backend(payload)
+
+    verdict = review_answer(user_query="how?", answer="one line", cfg=_CFG)
+
+    assert verdict.passed is False
+    assert "First do this." in verdict.revised_answer
+    assert "\n\n" in verdict.revised_answer
+    assert "Then do that." in verdict.revised_answer
+
+
 def test_json_inside_fences_and_prose_is_parsed(patched_backend):
     patched_backend(
         'Here is the review:\n```json\n'
